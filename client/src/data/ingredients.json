@@ -1,65 +1,383 @@
 {
-  "adamus dry gin": { "abv": 44, "spirit": "gin", "flavors": [] },
-  "Angustora bitters": { "abv": 45, "flavors": ["bitter"] },
-  "apricot brandy": { "abv": 24, "flavors": ["fruity"] },
-  "basil": { "abv": 0, "flavors": ["herbal"] },
-  "Bénédictine": { "abv": 40, "flavors": ["herbal"] },
-  "blanc vermouth": { "abv": 16, "flavors": ["bitter"] },
-  "bourbon": { "abv": 43, "spirit": "whiskey", "flavors": [] },
-  "brandy": { "abv": 40, "spirit": "brandy", "flavors": [] },
-  "Campari": { "abv": 25, "flavors": ["bitter"] },
-  "coffee liqueur": { "abv": 20, "flavors": ["sweet"] },
-  "cola": { "abv": 0, "flavors": [], "filler": true },
-  "crème de cassis": { "abv": 15, "flavors": ["fruity"] },
-  "crème de menthe": { "abv": 25, "flavors": ["herbal"] },
-  "dark crème de cacao": { "abv": 25, "flavors": ["sweet"] },
-  "dark rum": { "abv": 40, "spirit": "rum", "flavors": [] },
-  "dry vermouth": { "abv": 18, "flavors": ["bitter"] },
-  "Earl Grey-infused gin": { "abv": 40, "spirit": "gin", "flavors": ["herbal"] },
-  "edible flower blossoms": { "abv": 0, "flavors": [] },
-  "egg white": { "abv": 0, "flavors": ["sweet"] },
-  "espresso": { "abv": 0, "flavors": ["sweet"] },
-  "gin": { "abv": 40, "spirit": "gin", "flavors": [] },
-  "ginger beer": { "abv": 0, "flavors": ["herbal"], "filler": true },
-  "Green Chartreuse": { "abv": 55, "flavors": ["herbal"] },
-  "grenadine": { "abv": 0, "flavors": ["fruity"] },
-  "half-and-half": { "abv": 0, "flavors": ["sweet"] },
-  "lavender syrup": { "abv": 0, "flavors": ["herbal"] },
-  "lemon juice": { "abv": 0, "flavors": ["sour"] },
-  "lemon twist": { "abv": 0, "flavors": [] },
-  "lemon wheel": { "abv": 0, "flavors": [] },
-  "light rum": { "abv": 40, "spirit": "rum", "flavors": [] },
-  "lime juice": { "abv": 0, "flavors": ["sour"] },
-  "lime wedge": { "abv": 0, "flavors": [] },
-  "Maraschino": { "abv": 32, "flavors": ["fruity"] },
-  "maraschino cherry": { "abv": 0, "flavors": [] },
-  "olive or lemon twist": { "abv": 0, "flavors": [] },
-  "orange bitters": { "abv": 40, "flavors": ["bitter"] },
-  "orange curaçao": { "abv": 35, "flavors": ["fruity"] },
-  "orange juice": { "abv": 0, "flavors": ["fruity"] },
-  "orange twist": { "abv": 0, "flavors": [] },
-  "orange wheel": { "abv": 0, "flavors": [] },
-  "orgeat syrup": { "abv": 0, "flavors": ["sweet"] },
-  "Peychaud's bitters": { "abv": 35, "flavors": ["bitter"] },
-  "raspberry syrup": { "abv": 0, "flavors": ["fruity"] },
-  "red wine": { "abv": 13, "flavors": ["fruity"] },
-  "rich demerara syrup": { "abv": 0, "flavors": [] },
-  "rosmary geist": { "abv": 40, "flavors": ["herbal"] },
-  "ruby port": { "abv": 20, "flavors": ["fruity"] },
-  "rye whiskey": { "abv": 45, "spirit": "whiskey", "flavors": [] },
-  "sherry": { "abv": 17, "flavors": ["bitter"] },
-  "simple syrup": { "abv": 0, "flavors": [] },
-  "sloe gin": { "abv": 26, "flavors": ["fruity"] },
-  "soda water": { "abv": 0, "flavors": [], "filler": true },
-  "spiced rum": { "abv": 35, "spirit": "rum", "flavors": [] },
-  "sweet vermouth": { "abv": 16, "flavors": ["bitter"] },
-  "tabasco": { "abv": 0, "flavors": [] },
-  "tequila": { "abv": 40, "spirit": "tequila", "flavors": [] },
-  "thyme syrup": { "abv": 0, "flavors": ["herbal"] },
-  "thyme-infused gin": { "abv": 40, "spirit": "gin", "flavors": ["herbal"] },
-  "triple sec": { "abv": 35, "flavors": ["fruity"] },
-  "vanilla syrup": { "abv": 0, "flavors": ["sweet"] },
-  "vodka": { "abv": 40, "spirit": "vodka", "flavors": [] },
-  "white crème de cacao": { "abv": 25, "flavors": ["sweet"] },
-  "Yellow Chartreuse": { "abv": 40, "flavors": ["herbal"] }
+  "adamus dry gin": {
+    "abv": 44,
+    "spirit": "gin",
+    "flavors": [
+      "herbal"
+    ]
+  },
+  "Angustora bitters": {
+    "abv": 45,
+    "flavors": [
+      "bitter"
+    ]
+  },
+  "apricot brandy": {
+    "abv": 24,
+    "flavors": [
+      "fruity"
+    ]
+  },
+  "basil": {
+    "abv": 0,
+    "flavors": [
+      "herbal"
+    ]
+  },
+  "Bénédictine": {
+    "abv": 40,
+    "flavors": [
+      "herbal",
+      "sweet"
+    ]
+  },
+  "blanc vermouth": {
+    "abv": 17,
+    "flavors": [
+      "bitter"
+    ]
+  },
+  "bourbon": {
+    "abv": 43,
+    "spirit": "whiskey",
+    "flavors": []
+  },
+  "brandy": {
+    "abv": 40,
+    "spirit": "brandy",
+    "flavors": []
+  },
+  "Campari": {
+    "abv": 25,
+    "flavors": [
+      "bitter",
+      "sweet"
+    ]
+  },
+  "coffee liqueur": {
+    "abv": 23,
+    "flavors": [
+      "sweet",
+      "bitter"
+    ]
+  },
+  "cola": {
+    "abv": 0,
+    "flavors": [
+      "sweet"
+    ],
+    "filler": true
+  },
+  "crème de cassis": {
+    "abv": 16,
+    "flavors": [
+      "fruity",
+      "sweet"
+    ]
+  },
+  "crème de menthe": {
+    "abv": 24,
+    "flavors": [
+      "herbal"
+    ]
+  },
+  "dark crème de cacao": {
+    "abv": 24,
+    "flavors": [
+      "sweet"
+    ]
+  },
+  "dark rum": {
+    "abv": 40,
+    "spirit": "rum",
+    "flavors": []
+  },
+  "dry vermouth": {
+    "abv": 18,
+    "flavors": [
+      "bitter"
+    ]
+  },
+  "Earl Grey-infused gin": {
+    "abv": 43,
+    "spirit": "gin",
+    "flavors": [
+      "herbal"
+    ]
+  },
+  "edible flower blossoms": {
+    "abv": 0,
+    "flavors": []
+  },
+  "egg white": {
+    "abv": 0,
+    "flavors": []
+  },
+  "espresso": {
+    "abv": 0,
+    "flavors": [
+      "bitter"
+    ]
+  },
+  "gin": {
+    "abv": 43,
+    "spirit": "gin",
+    "flavors": []
+  },
+  "ginger beer": {
+    "abv": 0,
+    "flavors": [
+      "herbal",
+      "sweet"
+    ],
+    "filler": true
+  },
+  "Green Chartreuse": {
+    "abv": 54.8,
+    "flavors": [
+      "herbal"
+    ]
+  },
+  "grenadine": {
+    "abv": 0,
+    "flavors": [
+      "fruity",
+      "sweet"
+    ]
+  },
+  "half-and-half": {
+    "abv": 0,
+    "flavors": []
+  },
+  "lavender syrup": {
+    "abv": 0,
+    "flavors": [
+      "herbal",
+      "sweet"
+    ]
+  },
+  "lemon juice": {
+    "abv": 0,
+    "flavors": [
+      "sour"
+    ]
+  },
+  "lemon twist": {
+    "abv": 0,
+    "flavors": []
+  },
+  "lemon wheel": {
+    "abv": 0,
+    "flavors": []
+  },
+  "light rum": {
+    "abv": 41,
+    "spirit": "rum",
+    "flavors": []
+  },
+  "lime juice": {
+    "abv": 0,
+    "flavors": [
+      "sour"
+    ]
+  },
+  "lime wedge": {
+    "abv": 0,
+    "flavors": []
+  },
+  "Maraschino": {
+    "abv": 32,
+    "flavors": [
+      "fruity"
+    ]
+  },
+  "maraschino cherry": {
+    "abv": 0,
+    "flavors": [
+      "fruity"
+    ]
+  },
+  "olive or lemon twist": {
+    "abv": 0,
+    "flavors": []
+  },
+  "orange bitters": {
+    "abv": 40,
+    "flavors": [
+      "bitter"
+    ]
+  },
+  "orange curaçao": {
+    "abv": 40,
+    "flavors": [
+      "fruity",
+      "sweet"
+    ]
+  },
+  "orange juice": {
+    "abv": 0,
+    "flavors": [
+      "fruity",
+      "sweet"
+    ]
+  },
+  "orange twist": {
+    "abv": 0,
+    "flavors": []
+  },
+  "orange wheel": {
+    "abv": 0,
+    "flavors": []
+  },
+  "orgeat syrup": {
+    "abv": 0,
+    "flavors": [
+      "sweet"
+    ]
+  },
+  "Peychaud's bitters": {
+    "abv": 35,
+    "flavors": [
+      "bitter"
+    ]
+  },
+  "raspberry syrup": {
+    "abv": 0,
+    "flavors": [
+      "fruity",
+      "sweet"
+    ]
+  },
+  "red wine": {
+    "abv": 13,
+    "flavors": [
+      "fruity"
+    ]
+  },
+  "rich demerara syrup": {
+    "abv": 0,
+    "flavors": [
+      "sweet"
+    ]
+  },
+  "rosmary geist": {
+    "abv": 40,
+    "flavors": [
+      "herbal"
+    ]
+  },
+  "ruby port": {
+    "abv": 20,
+    "flavors": [
+      "fruity"
+    ]
+  },
+  "rye whiskey": {
+    "abv": 50,
+    "spirit": "whiskey",
+    "flavors": []
+  },
+  "sherry": {
+    "abv": 15,
+    "flavors": [
+      "bitter",
+      "sweet"
+    ]
+  },
+  "simple syrup": {
+    "abv": 0,
+    "flavors": [
+      "sweet"
+    ]
+  },
+  "sloe gin": {
+    "abv": 26,
+    "flavors": [
+      "fruity",
+      "sweet"
+    ]
+  },
+  "soda water": {
+    "abv": 0,
+    "flavors": [],
+    "filler": true
+  },
+  "spiced rum": {
+    "abv": 35,
+    "spirit": "rum",
+    "flavors": [
+      "sweet"
+    ]
+  },
+  "sweet vermouth": {
+    "abv": 16,
+    "flavors": [
+      "bitter",
+      "sweet"
+    ]
+  },
+  "tabasco": {
+    "abv": 0,
+    "flavors": []
+  },
+  "tequila": {
+    "abv": 38,
+    "spirit": "tequila",
+    "flavors": []
+  },
+  "thyme syrup": {
+    "abv": 0,
+    "flavors": [
+      "herbal"
+    ]
+  },
+  "thyme-infused gin": {
+    "abv": 43,
+    "spirit": "gin",
+    "flavors": [
+      "herbal"
+    ]
+  },
+  "triple sec": {
+    "abv": 40,
+    "flavors": [
+      "fruity"
+    ]
+  },
+  "vanilla syrup": {
+    "abv": 0,
+    "flavors": [
+      "sweet"
+    ]
+  },
+  "vodka": {
+    "abv": 40,
+    "spirit": "vodka",
+    "flavors": []
+  },
+  "white crème de cacao": {
+    "abv": 24,
+    "flavors": [
+      "sweet"
+    ]
+  },
+  "Yellow Chartreuse": {
+    "abv": 43,
+    "flavors": [
+      "herbal",
+      "sweet"
+    ]
+  },
+  "ginger liqueur": {
+    "abv": 15,
+    "flavors": [
+      "fruity",
+      "sour"
+    ]
+  },
+  "Calvados": {
+    "abv": 40,
+    "spirit": "brandy",
+    "flavors": []
+  }
 }

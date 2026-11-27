@@ -67,8 +67,9 @@
     ]
   },
   {
-    "id": 3,
     "title": "Fog Cutter",
+    "glassware": "Collins glass",
+    "instructions": "SHAKE and STRAIN everything except the sherry into an ice-filled collins glass. FLOAT the sherry.",
     "ingredients": [
       {
         "amount": 2,
@@ -106,12 +107,12 @@
         "ingredient": "sherry"
       }
     ],
-    "glassware": "Collins glass",
-    "instructions": "SHAKE and STRAIN everything except the sherry into an ice-filled collins glass. FLOAT the sherry.",
     "flavors": [
       "fruity",
       "sour"
-    ]
+    ],
+    "archived": true,
+    "id": 3
   },
   {
     "title": "Earl Grey Martini",
@@ -268,11 +269,12 @@
         "ingredient": "orgeat syrup"
       }
     ],
-    "id": 7,
     "flavors": [
       "fruity",
       "sour"
-    ]
+    ],
+    "archived": true,
+    "id": 7
   },
   {
     "title": "Margarita",
@@ -1165,5 +1167,194 @@
     "flavors": [
       "herbal"
     ]
+  },
+  {
+    "title": "Moscow Mule",
+    "glassware": "Highball glass",
+    "instructions": "BUILD in a chilled, ice-filled Highball glass. Top with ginger beer and add the garnish.",
+    "ingredients": [
+      {
+        "amount": 2,
+        "unit": "oz",
+        "ingredient": "vodka"
+      },
+      {
+        "amount": 0.5,
+        "unit": "oz",
+        "ingredient": "lime juice"
+      },
+      {
+        "amount": 4,
+        "unit": "oz",
+        "ingredient": "ginger beer"
+      },
+      {
+        "amount": 1,
+        "unit": "",
+        "ingredient": "lime wedge"
+      }
+    ],
+    "flavors": [
+      "herbal",
+      "sour"
+    ],
+    "archived": true,
+    "id": 49
+  },
+  {
+    "title": "Manhattan",
+    "glassware": "Coupe glass",
+    "instructions": "STIR with ice and STRAIN into a chilled coupe glass. Add the garnish.",
+    "ingredients": [
+      {
+        "amount": 2,
+        "unit": "oz",
+        "ingredient": "rye whiskey"
+      },
+      {
+        "amount": 1,
+        "unit": "oz",
+        "ingredient": "sweet vermouth"
+      },
+      {
+        "amount": 2,
+        "unit": "dashes",
+        "ingredient": "Angustora bitters"
+      },
+      {
+        "amount": 1,
+        "unit": "",
+        "ingredient": "maraschino cherry"
+      }
+    ],
+    "flavors": [
+      "bitter",
+      "sweet"
+    ],
+    "archived": true,
+    "id": 50
+  },
+  {
+    "title": "Daiquiri",
+    "glassware": "Coupe glass",
+    "instructions": "SHAKE and STRAIN into a chilled coupe glass.",
+    "ingredients": [
+      {
+        "amount": 2,
+        "unit": "oz",
+        "ingredient": "light rum"
+      },
+      {
+        "amount": 1,
+        "unit": "oz",
+        "ingredient": "lime juice"
+      },
+      {
+        "amount": 0.75,
+        "unit": "oz",
+        "ingredient": "simple syrup"
+      }
+    ],
+    "flavors": [
+      "sour"
+    ],
+    "id": 51
+  },
+  {
+    "title": "Horse's Neck",
+    "glassware": "Highball glass",
+    "instructions": "Place a long lemon peel spiral in a Highball glass, add ice and BUILD the brandy and bitters. Top with ginger beer.",
+    "ingredients": [
+      {
+        "amount": 2,
+        "unit": "oz",
+        "ingredient": "brandy"
+      },
+      {
+        "amount": 4,
+        "unit": "oz",
+        "ingredient": "ginger beer"
+      },
+      {
+        "amount": 2,
+        "unit": "dashes",
+        "ingredient": "Angustora bitters"
+      },
+      {
+        "amount": 1,
+        "unit": "",
+        "ingredient": "lemon twist"
+      }
+    ],
+    "flavors": [
+      "herbal"
+    ],
+    "archived": true,
+    "id": 52
+  },
+  {
+    "title": "Boulevardier",
+    "glassware": "Rocks glass",
+    "instructions": "STIR with ice and STRAIN into an ice-filled rocks glass. Add the garnish.",
+    "ingredients": [
+      {
+        "amount": 1.25,
+        "unit": "oz",
+        "ingredient": "bourbon"
+      },
+      {
+        "amount": 1,
+        "unit": "oz",
+        "ingredient": "Campari"
+      },
+      {
+        "amount": 1,
+        "unit": "oz",
+        "ingredient": "sweet vermouth"
+      },
+      {
+        "amount": 1,
+        "unit": "",
+        "ingredient": "orange twist"
+      }
+    ],
+    "flavors": [
+      "bitter",
+      "sweet"
+    ],
+    "archived": true,
+    "id": 53
+  },
+  {
+    "title": "Jolly Burn",
+    "glassware": "Coupe glass",
+    "instructions": "SHAKE and STRAIN into a chilled coupe glass.",
+    "ingredients": [
+      {
+        "amount": 2,
+        "unit": "oz",
+        "ingredient": "ginger liqueur"
+      },
+      {
+        "amount": 1,
+        "unit": "oz",
+        "ingredient": "Calvados"
+      },
+      {
+        "amount": 1,
+        "unit": "oz",
+        "ingredient": "triple sec"
+      },
+      {
+        "amount": 0.5,
+        "unit": "oz",
+        "ingredient": "lemon juice"
+      }
+    ],
+    "flavors": [
+      "sour",
+      "fruity"
+    ],
+    "id": 54
   }
 ]
