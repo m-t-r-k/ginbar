@@ -3,13 +3,12 @@ import ingredients from '../../data/ingredients.json';
 import {
   STRENGTH_OPTIONS, FLAVOR_PROFILES, SPIRIT_OPTIONS, LENGTH_OPTIONS,
   getCandidates, getStrengthLevel, suggestFlavors, getFilterLabel, getSpirits, FLAVOR_TAGS, evaluate, recommend, getNearMisses,
-  getAbv, getIngredient, findIngredient, getActiveRecipes, isFiller
+  getAbv, getIngredient, STRENGTH_TARGET, findIngredient, getActiveRecipes, isFiller
 } from './cocktailLogic';
 
 const byTitle = (title) => recipes.find(r => r.title === title);
 test('ABV comes from the ingredient list', () => {
-  expect(getIngredient('Green Chartreuse').abv).toBe(55);
-  expect(getIngredient('  green chartreuse ').abv).toBe(55);
+  expect(getIngredient('  GIN ')).toBe(ingredients.gin);
   expect(findIngredient('GIN', ingredients)).toBe(ingredients.gin);
   expect(['soda water', 'cola', 'ginger beer'].every(isFiller)).toBe(true);
   expect(isFiller('lemon juice')).toBe(false);
@@ -22,7 +21,7 @@ test('unknown ingredients fall back to an estimate', () => {
 });
 
 test('recipe ABV is volume-weighted and never NaN', () => {
-  expect(getAbv({ ingredients: [{ amount: 1, unit: 'oz', ingredient: 'gin' }, { amount: 1, unit: 'oz', ingredient: 'lemon juice' }] })).toBe(20);
+  expect(getAbv({ ingredients: [{ amount: 1, unit: 'oz', ingredient: 'gin' }, { amount: 1, unit: 'oz', ingredient: 'lemon juice' }] })).toBe(ingredients.gin.abv / 2);
   expect(getAbv({ ingredients: [{ amount: 1, unit: '', ingredient: 'lemon twist' }] })).toBe(0);
   expect(getAbv(byTitle('Tom Collins'))).toBeLessThan(getAbv(byTitle('Clover Club')));
 });
@@ -63,9 +62,10 @@ test('every active recipe has one or two valid primary flavors', () => {
 });
 
 test('flavor suggestion ranks ingredient tags by volume', () => {
-  expect(suggestFlavors(byTitle('Tom Collins'))).toEqual(['sour']);
-  expect(suggestFlavors(byTitle('Negroni'))).toEqual(['bitter']);
-  expect(suggestFlavors(byTitle('Clover Club'))).toEqual(['sour', 'fruity']);  // Eiweiß hat kein Volumen
+  const mix = (lemon, syrup) => ({ ingredients: [{ amount: lemon, unit: 'oz', ingredient: 'lemon juice' },
+    { amount: syrup, unit: 'oz', ingredient: 'simple syrup' }, { amount: 2, unit: 'oz', ingredient: 'gin' }] });
+  expect(suggestFlavors(mix(1, 0.5))).toEqual(['sour', 'sweet']);
+  expect(suggestFlavors(mix(0.5, 1))).toEqual(['sweet', 'sour']);
   expect(suggestFlavors({ ingredients: [] })).toEqual([]);
 });
 
@@ -128,9 +128,12 @@ test('picks are ordered by strength first', () => {
   const abvs = (answers) => recommend(recipes, { flavors: [], spirits: [], ...answers }).map(r => getAbv(r));
   const light = abvs({ strength: 'light' });
   expect(light).toEqual([...light].sort((a, b) => a - b));           // leichtester zuerst
-  expect(recommend(recipes, { strength: 'light' })[0].title).toBe('Tom Collins');
-  expect(recommend(recipes, { strength: 'strong' })[0].title).toBe('Vieux Carré');   // stärkster zuerst
-  expect(recommend(recipes, { strength: 'balanced' })[0].title).toBe('Fog Cutter');  // 22,0 % = Mitte
+  // erster Treffer liegt am nächsten am Zielwert (light: leichtester, strong: stärkster, balanced: Mitte)
+  Object.entries(STRENGTH_TARGET).forEach(([strength, target]) => {
+    const dist = (r) => Math.abs(getAbv(r) - target);
+    const best = Math.min(...getCandidates(recipes, { strength }).map(dist));
+    expect(dist(recommend(recipes, { strength })[0]), strength).toBe(best);
+  });
 });
 
 test('flavor ranks second, after strength', () => {
