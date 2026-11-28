@@ -5,6 +5,7 @@ class BarMenuItem extends React.Component {
   render(){
     return(
       <section class="recipe-item" id={this.props.id} onClick={this.props.onClick}>
+        {this.props.isNew && <span class="new-badge">New</span>}
         <span class="recipe-title">{this.props.title}</span>
           <div class="seperator"/>
           <div class="recipe-ingredients">

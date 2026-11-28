@@ -166,6 +166,7 @@ class BarMenuList extends React.Component {
               key={index}
               id={recipe.id}
               title={recipe.title}
+              isNew={recipe.new}
               ingredients={recipe.ingredients} 
               onClick={() => this.handleItemClick(recipe)}
             />

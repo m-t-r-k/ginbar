@@ -275,6 +275,30 @@ function EditRecipes() {
     }
   };
 
+  // Ein Klick verschiebt zwischen Active/Inactive (inaktiv = "archived": true, bleibt in der Datei erhalten)
+  const toggleActive = async (recipe) => {
+    resetMessages();
+    const { id, archived, ...rest } = recipe;
+    try {
+      setLoading(true);
+      const res = await fetch(`${API_BASE}/api/dev/recipes/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(archived ? rest : { ...rest, archived: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { setError(`${recipe.title}: ${data.error || res.statusText}`); return; }
+      // Ist das Rezept gerade im Formular offen, dort mitziehen – sonst überschreibt "Update" den neuen Stand
+      if (editingId === id) setForm(prev => ({ ...prev, archived: !archived }));
+      setSuccess(`${recipe.title} ${archived ? 'activated' : 'deactivated'}`);
+      fetchRecipes();
+    } catch (err) {
+      setError(err.message || 'Error saving');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleDelete = async (id) => {
     if (!window.confirm('Delete recipe?')) return;
     try {
@@ -408,20 +432,29 @@ function EditRecipes() {
             </div>
 
             <div className="recipe-list">
-              <h3>Existing Recipes</h3>
-              {loading && <p>Loading…</p>}
-              {!loading && recipes.length === 0 && <p>No recipes found</p>}
-              <ul>
-                {recipes.map(r => (
-                  <li key={r.id} className={r.archived ? 'archived' : ''}>
-                    <span>{r.title}</span>
-                    <div>
-                      <button className="small" onClick={() => handleEdit(r)}>Edit</button>
-                      <button className="small danger" onClick={() => handleDelete(r.id)}>Delete</button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              {[['Active', false], ['Inactive', true]].map(([heading, archived]) => {
+                const list = recipes.filter(r => !!r.archived === archived);
+                return (
+                  <div key={heading}>
+                    <h3>{heading} ({list.length})</h3>
+                    {loading && <p>Loading…</p>}
+                    <ul>
+                      {list.map(r => (
+                        <li key={r.id}>
+                          <span>{r.title}{r.new && <em className="new-marker"> new</em>}</span>
+                          <div className="icon-buttons">
+                            <button className={archived ? 'small move activate' : 'small move deactivate'} disabled={loading} onClick={() => toggleActive(r)}
+                              role="switch" aria-checked={!archived}
+                              title={archived ? 'Activate' : 'Deactivate'} aria-label="Active">{archived ? '☐' : '☑'}</button>
+                            <button className="small edit" onClick={() => handleEdit(r)}>Edit</button>
+                            <button className="small danger" onClick={() => handleDelete(r.id)}>Delete</button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
             </div>
           </div>
           )}

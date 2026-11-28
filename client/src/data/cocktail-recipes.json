@@ -1040,6 +1040,7 @@
     "flavors": [
       "herbal"
     ],
+    "archived": true,
     "id": 44
   },
   {
@@ -1166,7 +1167,8 @@
     "id": 48,
     "flavors": [
       "herbal"
-    ]
+    ],
+    "new": true
   },
   {
     "title": "Moscow Mule",
@@ -1326,7 +1328,7 @@
     "id": 53
   },
   {
-    "title": "Jolly Burn",
+    "title": "Jolly Burns",
     "glassware": "Coupe glass",
     "instructions": "SHAKE and STRAIN into a chilled coupe glass.",
     "ingredients": [
@@ -1355,6 +1357,40 @@
       "sour",
       "fruity"
     ],
-    "id": 54
+    "id": 54,
+    "new": true
+  },
+  {
+    "title": "Almost Naked & Famous",
+    "glassware": "Coupe glass",
+    "instructions": "SHAKE and STRAIN into a chilled Nick & Nora glass.",
+    "ingredients": [
+      {
+        "amount": 0.75,
+        "unit": "oz",
+        "ingredient": "tequila"
+      },
+      {
+        "amount": 0.75,
+        "unit": "oz",
+        "ingredient": "Yellow Chartreuse"
+      },
+      {
+        "amount": 0.75,
+        "unit": "oz",
+        "ingredient": "aperol"
+      },
+      {
+        "amount": 0.75,
+        "unit": "oz",
+        "ingredient": "lime juice"
+      }
+    ],
+    "flavors": [
+      "sweet",
+      "bitter"
+    ],
+    "id": 55,
+    "new": true
   }
 ]

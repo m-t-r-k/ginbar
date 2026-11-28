@@ -22,8 +22,17 @@ function writeJson(file, data) {
   fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf8');
 }
 
+// "New"-Badge: neu angelegte Rezepte bekommen new: true. Sobald NEW_LIMIT neuere aktive New-Rezepte existieren,
+// ist das Flag endgültig weg (nie zurück). Deaktivierte behalten es bis dahin. Gleiche Regel prüft cocktailLogic.test.js.
+const NEW_LIMIT = 3;
+const pruneNewFlags = (data) => {
+  const activeNewIds = data.filter(r => r.new && !r.archived).map(r => r.id);
+  return data.map(({ new: isNew, ...r }) =>
+    (isNew && activeNewIds.filter(id => id > r.id).length < NEW_LIMIT ? { ...r, new: true } : r));
+};
+
 const readData = () => readJson(DATA_PATH);
-const writeData = (data) => writeJson(DATA_PATH, data);
+const writeData = (data) => writeJson(DATA_PATH, pruneNewFlags(data));
 
 const normalizeName = (name) => (name || '').toString().trim().toLowerCase();
 const ingredientNames = (ingredients) => new Set(Object.keys(ingredients).map(normalizeName));
@@ -94,7 +103,7 @@ app.post('/api/dev/recipes', (req, res) => {
     const data = readData();
     const maxId = data.reduce((max, r) => (r.id > max ? r.id : max), -1);
     const newId = maxId + 1;
-    const newRecipe = { ...recipe, id: newId };
+    const newRecipe = { ...recipe, id: newId, new: true };
     data.push(newRecipe);
     writeData(data);
     res.json(newRecipe);
@@ -123,7 +132,7 @@ app.put('/api/dev/recipes/:id', (req, res) => {
       return res.status(404).json({ error: 'Recipe not found.', id, availableIds: data.map(r => r.id) });
     }
 
-    const updated = { ...recipe, id };
+    const updated = { ...recipe, id, new: data[idx].new };  // Flag verwaltet nur der Server
     data[idx] = updated;
     writeData(data);
     res.json(updated);

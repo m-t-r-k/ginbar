@@ -32,6 +32,11 @@ test('every ingredient of an active recipe has an entry', () => {
   expect(missing).toEqual([]);
 });
 
+test('New badge: at most 3 active, lost for good once 3 newer active ones exist', () => {
+  const activeNew = getActiveRecipes(recipes).filter(r => r.new).map(r => r.id);
+  recipes.filter(r => r.new).forEach(r => expect(activeNew.filter(id => id > r.id).length, r.title).toBeLessThan(3));
+});
+
 test('archived recipes are filtered out', () => {
   const list = [{ title: 'a' }, { title: 'b', archived: true }, { title: 'c', archived: false }];
   expect(getActiveRecipes(list).map(r => r.title)).toEqual(['a', 'c']);
@@ -147,14 +152,14 @@ test('flavor ranks second, after strength', () => {
 });
 
 test('near misses relax flavor before strength', () => {
-  // Kein Balanced-Drink ist bitter: erst Balanced-Drinks mit anderem Geschmack, dann eine Stufe stärkere bittere
+  const drink = (id, gin, flavors) => ({ id, title: String(id), glassware: 'Coupe glass', flavors,
+    ingredients: [{ amount: gin, unit: 'oz', ingredient: 'gin' }, { amount: 1, unit: 'oz', ingredient: 'lemon juice' },
+      { amount: 0.75, unit: 'oz', ingredient: 'simple syrup' }] });
   const answers = { strength: 'balanced', flavors: ['bitter'], spirits: [] };
-  expect(recommend(recipes, answers)).toEqual([]);
-  const near = getNearMisses(recipes, answers, 50);
-  const firstStrengthMiss = near.findIndex(n => !evaluate(n.recipe, answers).strength.ok);
-  expect(firstStrengthMiss).toBeGreaterThan(0);
-  near.slice(0, firstStrengthMiss).forEach(n => expect(n.reason).toMatch(/^different flavor: /));
-  near.slice(firstStrengthMiss).forEach(n => expect(n.reason).toBe('a bit stronger than you asked'));
+  const list = [drink(1, 3, ['bitter']), drink(2, 1.5, ['sour'])];   // 1: strong + bitter, 2: balanced + sour
+  expect(recommend(list, answers)).toEqual([]);
+  expect(getNearMisses(list, answers).map(n => [n.recipe.id, n.reason]))
+    .toEqual([[2, 'different flavor: Fresh & Sour'], [1, 'a bit stronger than you asked']]);
 });
 
 test('near misses keep the spirit before the flavor', () => {
