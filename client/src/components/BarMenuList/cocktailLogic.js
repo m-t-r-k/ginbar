@@ -167,8 +167,9 @@ const NEAR_MISS_REASON = {
   flavor: (e, recipe) => `different flavor: ${(recipe.flavors || []).map(flavorLabel).join(', ')}`,
   strength: (e) => (e.strength.diff > 0 ? 'a bit stronger than you asked' : 'a bit lighter'),
 };
-// Lockerungs-Reihenfolge = umgekehrte Priorität: zuerst Länge/Spirituose, dann Geschmack, zuletzt Stärke (max. 1 Stufe)
-const RELAX_ORDER = ['length', 'spirits', 'flavor', 'strength'];
+// Lockerungs-Reihenfolge = umgekehrte Priorität: erst gleiche Spirituose + Stärke mit geteiltem Geschmack (nur Länge anders),
+// dann gleiche Spirituose + Stärke mit anderem Geschmack, dann andere Spirituose, zuletzt Stärke (max. 1 Stufe)
+const RELAX_ORDER = ['length', 'flavor', 'spirits', 'strength'];
 const failedCriterion = (e) => {
   const failed = RELAX_ORDER.filter(key => !e[key].ok);
   return failed.length === 1 && Math.abs(e.strength.diff) <= 1 ? failed[0] : null;

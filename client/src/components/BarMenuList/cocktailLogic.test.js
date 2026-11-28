@@ -157,6 +157,14 @@ test('near misses relax flavor before strength', () => {
   near.slice(firstStrengthMiss).forEach(n => expect(n.reason).toBe('a bit stronger than you asked'));
 });
 
+test('near misses keep the spirit before the flavor', () => {
+  const drink = (id, spirit, flavors) => ({ id, title: String(id), glassware: 'Coupe glass', flavors,
+    ingredients: [{ amount: 2, unit: 'oz', ingredient: spirit }, { amount: 1, unit: 'oz', ingredient: 'lemon juice' }] });
+  const answers = { strength: 'strong', flavors: ['sour'], spirits: ['gin'] };
+  const near = getNearMisses([drink(1, 'light rum', ['sour']), drink(2, 'gin', ['sweet'])], answers);
+  expect(near.map(n => n.recipe.id)).toEqual([2, 1]);   // Gin mit anderem Geschmack vor Rum mit passendem
+});
+
 test('getFilterLabel collapses whiskey, gin and rum variants', () => {
   expect(getFilterLabel('bourbon')).toBe('whiskey');
   expect(getFilterLabel('rye whiskey')).toBe('whiskey');
