@@ -66,6 +66,10 @@ function validateRecipeServer(recipe) {
     if (!ing || !ing.ingredient || ing.ingredient.toString().trim() === '') return { ok: false, error: `Ingredient at index ${i} missing name` };
     if (ing.amount === '' || ing.amount === null || ing.amount === undefined) return { ok: false, error: `Ingredient at index ${i} missing amount` };
   }
+  // Garnitur: nur Anzeige im Rezept, braucht keinen Eintrag in ingredients.json, Menge optional
+  if (recipe.garnish !== undefined && (!Array.isArray(recipe.garnish) || recipe.garnish.some(g => !g || !g.ingredient || g.ingredient.toString().trim() === ''))) {
+    return { ok: false, error: 'Garnish entries need a name' };
+  }
   if (recipe.archived !== undefined && typeof recipe.archived !== 'boolean') return { ok: false, error: 'archived must be a boolean' };
   // Aktive Rezepte brauchen für jede Zutat einen Eintrag in ingredients.json (ABV, Geschmack)
   if (!recipe.archived) {

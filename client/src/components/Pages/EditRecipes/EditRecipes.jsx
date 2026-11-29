@@ -6,7 +6,8 @@ import { SPIRITS, FLAVOR_TAGS, MAX_RECIPE_FLAVORS, normalizeName, findIngredient
 const API_BASE = import.meta.env.VITE_DEV_API || 'http://localhost:3001';
 
 const emptyIngredient = () => ({ amount: '', unit: 'oz', ingredient: '' });
-const emptyForm = () => ({ title: '', glassware: '', instructions: '', archived: false, flavors: [], ingredients: [emptyIngredient()] });
+const emptyGarnish = () => ({ amount: '', unit: '', ingredient: '' });
+const emptyForm = () => ({ title: '', glassware: '', instructions: '', archived: false, flavors: [], ingredients: [emptyIngredient()], garnish: [emptyGarnish()] });
 
 // Nur gesetzte optionale Felder speichern, damit ingredients.json schlank bleibt
 const cleanEntry = ({ abv, spirit, flavors, filler }) =>
@@ -133,22 +134,25 @@ function EditRecipes() {
   const glassOptions = byFrequency(recipes.map(r => r.glassware));
   const unitOptions = byFrequency(allIngredients.map(i => i.unit));
   const ingredientOptions = byFrequency(allIngredients.map(i => i.ingredient));
+  // Garnituren zuerst, danach alle Zutaten als Vorschlag
+  const garnishOptions = [...new Set([...byFrequency(recipes.flatMap(r => r.garnish || []).map(i => i.ingredient)), ...ingredientOptions])];
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
     setForm(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleIngredientChange = (idx, field, value) => {
+  // list = 'ingredients' | 'garnish'
+  const handleIngredientChange = (list, idx, field, value) => {
     setForm(prev => {
-      const ingredients = [...prev.ingredients];
-      ingredients[idx] = { ...ingredients[idx], [field]: value };
-      return { ...prev, ingredients };
+      const rows = [...prev[list]];
+      rows[idx] = { ...rows[idx], [field]: value };
+      return { ...prev, [list]: rows };
     });
   };
 
-  const addIngredient = () => setForm(prev => ({ ...prev, ingredients: [...prev.ingredients, emptyIngredient()] }));
-  const removeIngredient = (idx) => setForm(prev => ({ ...prev, ingredients: prev.ingredients.filter((_, i) => i !== idx) }));
+  const addIngredient = (list) => setForm(prev => ({ ...prev, [list]: [...prev[list], list === 'garnish' ? emptyGarnish() : emptyIngredient()] }));
+  const removeIngredient = (list, idx) => setForm(prev => ({ ...prev, [list]: prev[list].filter((_, i) => i !== idx) }));
 
   const resetMessages = () => { setError(''); setSuccess(''); };
 
@@ -164,6 +168,7 @@ function EditRecipes() {
       archived: !!recipe.archived,
       flavors: recipe.flavors || [],
       ingredients: recipe.ingredients && recipe.ingredients.length ? recipe.ingredients : [emptyIngredient()],
+      garnish: recipe.garnish && recipe.garnish.length ? recipe.garnish : [emptyGarnish()],
     });
     setEditingId(recipe.id);
     resetMessages();
@@ -181,18 +186,21 @@ function EditRecipes() {
     e.preventDefault();
     resetMessages();
 
-    // Leere Zutatenzeilen fallen weg
-    const ingredients = form.ingredients.map(i => ({
+    // Leere Zeilen fallen weg; Garnitur darf ohne Menge sein ("orange peel")
+    const cleanRows = (rows) => rows.map(i => ({
       amount: normalizeAmount(i.amount),
       unit: (i.unit || '').toString().trim(),
       ingredient: (i.ingredient || '').toString().trim(),
-    })).filter(i => i.ingredient !== '' && i.amount !== '');
+    })).filter(i => i.ingredient !== '');
+    const ingredients = cleanRows(form.ingredients).filter(i => i.amount !== '');
+    const garnish = cleanRows(form.garnish);
 
     const payload = {
       title: form.title.trim(),
       glassware: form.glassware.trim(),
       instructions: form.instructions.trim(),
       ingredients,
+      ...(garnish.length > 0 && { garnish }),
       flavors: form.flavors,
       ...(form.archived && { archived: true }),
     };
@@ -314,6 +322,24 @@ function EditRecipes() {
     }
   };
 
+  // Zeile für Zutaten und Garnitur; nur Zutaten brauchen einen Eintrag in ingredients.json
+  const renderRow = (list, ing, i, options) => (
+    <div className="ingredient-row" key={i}>
+      <input placeholder="Amount" value={ing.amount} onChange={e => handleIngredientChange(list, i, 'amount', e.target.value)} />
+      <Combobox className="small-select-wrapper" placeholder="Unit" value={ing.unit} options={unitOptions}
+        onChange={value => handleIngredientChange(list, i, 'unit', value)} />
+      <Combobox className="small-select-wrapper ingredient-name-wrapper" placeholder="Ingredient" value={ing.ingredient} options={options}
+        onChange={value => handleIngredientChange(list, i, 'ingredient', value)} />
+      {form[list].length > 1 && <button type="button" className="small" onClick={() => removeIngredient(list, i)}>Remove</button>}
+      {list === 'ingredients' && ing.ingredient.trim() !== '' && (findIngredient(ing.ingredient, ingredientList)
+        ? <span className="ingredient-hint">{describeEntry(findIngredient(ing.ingredient, ingredientList))}</span>
+        : <div className="new-ingredient">
+            <span>New ingredient – please check:</span>
+            <IngredientFields entry={draftFor(ing.ingredient)} onChange={entry => setDraft(ing.ingredient, entry)} />
+          </div>)}
+    </div>
+  );
+
   return (
     <section className="pageWrapper">
       <div className="fixed_width">
@@ -374,23 +400,14 @@ function EditRecipes() {
 
                 <div className="ingredients">
                   <label>Ingredients</label>
-                  {form.ingredients.map((ing, i) => (
-                    <div className="ingredient-row" key={i}>
-                      <input placeholder="Amount" value={ing.amount} onChange={e => handleIngredientChange(i, 'amount', e.target.value)} />
-                      <Combobox className="small-select-wrapper" placeholder="Unit" value={ing.unit} options={unitOptions}
-                        onChange={value => handleIngredientChange(i, 'unit', value)} />
-                      <Combobox className="small-select-wrapper ingredient-name-wrapper" placeholder="Ingredient" value={ing.ingredient} options={ingredientOptions}
-                        onChange={value => handleIngredientChange(i, 'ingredient', value)} />
-                      {form.ingredients.length > 1 && <button type="button" className="small" onClick={() => removeIngredient(i)}>Remove</button>}
-                      {ing.ingredient.trim() !== '' && (findIngredient(ing.ingredient, ingredientList)
-                        ? <span className="ingredient-hint">{describeEntry(findIngredient(ing.ingredient, ingredientList))}</span>
-                        : <div className="new-ingredient">
-                            <span>New ingredient – please check:</span>
-                            <IngredientFields entry={draftFor(ing.ingredient)} onChange={entry => setDraft(ing.ingredient, entry)} />
-                          </div>)}
-                    </div>
-                  ))}
-                  <button type="button" onClick={addIngredient}>Add Ingredient</button>
+                  {form.ingredients.map((ing, i) => renderRow('ingredients', ing, i, ingredientOptions))}
+                  <button type="button" onClick={() => addIngredient('ingredients')}>Add Ingredient</button>
+                </div>
+
+                <div className="ingredients">
+                  <label>Garnish (recipe view only, not in overview/ABV/flavors)</label>
+                  {form.garnish.map((ing, i) => renderRow('garnish', ing, i, garnishOptions))}
+                  <button type="button" onClick={() => addIngredient('garnish')}>Add Garnish</button>
                 </div>
 
                 <div className="row flavor-row">

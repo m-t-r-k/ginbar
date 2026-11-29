@@ -47,9 +47,9 @@ const BarMenuListItemDetail = (props) => (
         <div>
           <div>
             <ul>
-              {props.selectedRecipe.ingredients.map((ing, i) => (
+              {[...props.selectedRecipe.ingredients, ...(props.selectedRecipe.garnish || [])].map((ing, i) => (
                 <li key={i}>
-                   {ing.amount !== 0 && <span>{decimalToFraction(ing.amount)}</span>}
+                   {!!ing.amount && <span>{decimalToFraction(ing.amount)}</span>}
                    {ing.unit !== "" && <span>{ing.unit}</span>}
                   {ing.ingredient}
                 </li>

@@ -386,5 +386,18 @@
       "sweet",
       "bitter"
     ]
+  },
+  "winter orange syrup": {
+    "abv": 0,
+    "flavors": [
+      "sweet",
+      "fruity"
+    ]
+  },
+  "chocolate bitters": {
+    "abv": 44,
+    "flavors": [
+      "bitter"
+    ]
   }
 }
