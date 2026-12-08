@@ -7,7 +7,27 @@ const API_BASE = import.meta.env.VITE_DEV_API || 'http://localhost:3001';
 
 const emptyIngredient = () => ({ amount: '', unit: 'oz', ingredient: '' });
 const emptyGarnish = () => ({ amount: '', unit: '', ingredient: '' });
-const emptyForm = () => ({ title: '', glassware: '', instructions: '', archived: false, flavors: [], ingredients: [emptyIngredient()], garnish: [emptyGarnish()] });
+const emptyForm = () => ({ title: '', glassware: '', instructions: '', instructionsDe: '', archived: false, flavors: [], ingredients: [emptyIngredient()], garnish: [emptyGarnish()] });
+const EMPTY_GERMAN = { terms: {}, glassware: {}, units: {} };
+
+// Deutsche Namen (ADR 0001): terms = Zutaten + Garnituren (Groß-/Kleinschreibung egal), glassware, units
+const germanFor = (german, section, term) => {
+  if (section !== 'terms') return german[section][term];
+  const key = Object.keys(german.terms).find(k => normalizeName(k) === normalizeName(term));
+  return key === undefined ? undefined : german.terms[key];
+};
+const draftKey = (section, term) => `${section}:${section === 'terms' ? normalizeName(term) : term}`;
+
+// Eingabefeld für den deutschen Namen eines Begriffs, der noch keinen hat
+function GermanNameField({ section, term, german, drafts, setDrafts }) {
+  if (germanFor(german, section, term) !== undefined) return null;
+  const key = draftKey(section, term);
+  return (
+    <label className="german-name">
+      German name for “{term}” <input value={drafts[key] || ''} onChange={e => setDrafts(prev => ({ ...prev, [key]: e.target.value }))} />
+    </label>
+  );
+}
 
 // Nur gesetzte optionale Felder speichern, damit ingredients.json schlank bleibt
 const cleanEntry = ({ abv, spirit, flavors, filler }) =>
@@ -108,16 +128,21 @@ function EditRecipes() {
   // Entwürfe für Zutaten ohne Eintrag, Schlüssel = normalisierter Name
   const [pending, setPending] = useState({});
   const [tab, setTab] = useState('recipes');
+  const [german, setGerman] = useState(EMPTY_GERMAN);
+  // Entwürfe deutscher Namen für neue Begriffe, Schlüssel = draftKey(section, term)
+  const [germanDrafts, setGermanDrafts] = useState({});
 
   const fetchRecipes = useCallback(async () => {
     try {
       setLoading(true);
-      const [res, ingRes] = await Promise.all([
+      const [res, ingRes, deRes] = await Promise.all([
         fetch(`${API_BASE}/api/dev/recipes`),
         fetch(`${API_BASE}/api/dev/ingredients`),
+        fetch(`${API_BASE}/api/dev/german-names`),
       ]);
-      if (!res.ok || !ingRes.ok) throw new Error();
+      if (!res.ok || !ingRes.ok || !deRes.ok) throw new Error();
       setIngredientList(await ingRes.json());
+      setGerman(await deRes.json());
       const data = await res.json();
       data.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }));
       setRecipes(data);
@@ -165,6 +190,7 @@ function EditRecipes() {
       title: recipe.title || '',
       glassware: recipe.glassware || '',
       instructions: recipe.instructions || '',
+      instructionsDe: recipe.instructionsDe || '',
       archived: !!recipe.archived,
       flavors: recipe.flavors || [],
       ingredients: recipe.ingredients && recipe.ingredients.length ? recipe.ingredients : [emptyIngredient()],
@@ -179,6 +205,7 @@ function EditRecipes() {
     setEditingId(null);
     setForm(emptyForm());
     setPending({});
+    setGermanDrafts({});
     resetMessages();
   };
 
@@ -199,6 +226,7 @@ function EditRecipes() {
       title: form.title.trim(),
       glassware: form.glassware.trim(),
       instructions: form.instructions.trim(),
+      ...(form.instructionsDe.trim() && { instructionsDe: form.instructionsDe.trim() }),
       ingredients,
       ...(garnish.length > 0 && { garnish }),
       flavors: form.flavors,
@@ -221,9 +249,47 @@ function EditRecipes() {
     const newEntries = Object.fromEntries(newNames.filter(name => validAbv(draftFor(name).abv))
       .map(name => [name, cleanEntry(draftFor(name))]));
 
+    // Neue Begriffe ohne deutschen Namen: bei aktiven Rezepten Pflicht (wie ABV), jeder Begriff genau einmal
+    const newGerman = [
+      ...[...ingredients, ...garnish].map(i => ['terms', i.ingredient]),
+      ...(payload.glassware ? [['glassware', payload.glassware]] : []),
+      ...[...ingredients, ...garnish].map(i => ['units', i.unit]),
+    ].filter(([section, term]) => germanFor(german, section, term) === undefined)
+      .filter(([section, term], i, all) => all.findIndex(([s, t]) => draftKey(s, t) === draftKey(section, term)) === i);
+    const germanMissing = newGerman.find(([section, term]) => !(germanDrafts[draftKey(section, term)] || '').trim());
+    if (!form.archived && !payload.instructionsDe) {
+      setError('Please enter the German instructions.');
+      return;
+    }
+    if (!form.archived && germanMissing) {
+      setError(`Please enter a German name for "${germanMissing[1]}".`);
+      return;
+    }
+    const germanAdditions = {};
+    newGerman.forEach(([section, term]) => {
+      const de = (germanDrafts[draftKey(section, term)] || '').trim();
+      if (de) germanAdditions[section] = { ...germanAdditions[section], [term]: de };
+    });
+
     const isUpdate = editingId !== null;
     try {
       setLoading(true);
+      // Erst die deutschen Namen speichern – der Server lehnt aktive Rezepte ohne sie ab
+      if (Object.keys(germanAdditions).length) {
+        const merged = Object.fromEntries(['terms', 'glassware', 'units']
+          .map(section => [section, { ...german[section], ...germanAdditions[section] }]));
+        const deRes = await fetch(`${API_BASE}/api/dev/german-names`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(merged),
+        });
+        const deData = await deRes.json().catch(() => ({}));
+        if (!deRes.ok) {
+          setError(`Saving German names failed: ${deData.error || deRes.statusText}`);
+          return;
+        }
+        setGerman(deData);
+      }
       // Erst die Zutaten speichern – der Server lehnt Rezepte mit unbekannten Zutaten ab
       if (Object.keys(newEntries).length) {
         const ingRes = await fetch(`${API_BASE}/api/dev/ingredients`, {
@@ -252,6 +318,7 @@ function EditRecipes() {
       setEditingId(null);
       setForm(emptyForm());
       setPending({});
+      setGermanDrafts({});
       fetchRecipes();
     } catch (err) {
       setError(err.message || 'Error saving');
@@ -275,6 +342,14 @@ function EditRecipes() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setError(`Saving ingredients failed: ${data.error || res.statusText}`); return; }
       setIngredientList(data);
+      const deRes = await fetch(`${API_BASE}/api/dev/german-names`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(german),
+      });
+      const deData = await deRes.json().catch(() => ({}));
+      if (!deRes.ok) { setError(`Saving German names failed: ${deData.error || deRes.statusText}`); return; }
+      setGerman(deData);
       setSuccess('Ingredients saved');
     } catch (err) {
       setError(err.message || 'Error saving ingredients');
@@ -322,6 +397,8 @@ function EditRecipes() {
     }
   };
 
+  const germanProps = { german, drafts: germanDrafts, setDrafts: setGermanDrafts };
+
   // Zeile für Zutaten und Garnitur; nur Zutaten brauchen einen Eintrag in ingredients.json
   const renderRow = (list, ing, i, options) => (
     <div className="ingredient-row" key={i}>
@@ -331,6 +408,8 @@ function EditRecipes() {
       <Combobox className="small-select-wrapper ingredient-name-wrapper" placeholder="Ingredient" value={ing.ingredient} options={options}
         onChange={value => handleIngredientChange(list, i, 'ingredient', value)} />
       {form[list].length > 1 && <button type="button" className="small" onClick={() => removeIngredient(list, i)}>Remove</button>}
+      {ing.ingredient.trim() !== '' && <GermanNameField section="terms" term={ing.ingredient.trim()} {...germanProps} />}
+      <GermanNameField section="units" term={(ing.unit || '').trim()} {...germanProps} />
       {list === 'ingredients' && ing.ingredient.trim() !== '' && (findIngredient(ing.ingredient, ingredientList)
         ? <span className="ingredient-hint">{describeEntry(findIngredient(ing.ingredient, ingredientList))}</span>
         : <div className="new-ingredient">
@@ -352,7 +431,7 @@ function EditRecipes() {
           {tab === 'ingredients' ? (
             <div className="ingredient-table">
               <table>
-                <thead><tr><th>Name</th><th>ABV · spirit · flavors · filler</th><th>Recipes</th><th></th></tr></thead>
+                <thead><tr><th>Name</th><th>German name</th><th>ABV · spirit · flavors · filler</th><th>Recipes</th><th></th></tr></thead>
                 <tbody>
                   {Object.entries(ingredientList)
                     .sort(([a], [b]) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
@@ -361,6 +440,11 @@ function EditRecipes() {
                       return (
                         <tr key={name}>
                           <td>{name}</td>
+                          <td><input aria-label={`German name for ${name}`} value={germanFor(german, 'terms', name) ?? ''}
+                            onChange={e => setGerman(prev => {
+                              const key = Object.keys(prev.terms).find(k => normalizeName(k) === normalizeName(name)) ?? name;
+                              return { ...prev, terms: { ...prev.terms, [key]: e.target.value } };
+                            })} /></td>
                           <td><IngredientFields entry={entry} onChange={e => setIngredientList(prev => ({ ...prev, [name]: e }))} /></td>
                           <td>{used}</td>
                           <td>
@@ -392,10 +476,15 @@ function EditRecipes() {
                   <label>Glass</label>
                   <Combobox className="select-wrapper" name="glassware" value={form.glassware} options={glassOptions}
                     onChange={value => setForm(prev => ({ ...prev, glassware: value }))} />
+                  {form.glassware.trim() !== '' && <GermanNameField section="glassware" term={form.glassware.trim()} {...germanProps} />}
                 </div>
                 <div className="row">
                   <label>Instructions</label>
                   <textarea name="instructions" value={form.instructions} onChange={handleFormChange} />
+                </div>
+                <div className="row">
+                  <label>German instructions (keywords in UPPERCASE, e.g. SHAKEN, RÜHREN)</label>
+                  <textarea name="instructionsDe" value={form.instructionsDe} onChange={handleFormChange} />
                 </div>
 
                 <div className="ingredients">

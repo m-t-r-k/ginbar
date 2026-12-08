@@ -7,6 +7,8 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 const DATA_PATH = path.join(__dirname, '..', 'client', 'src', 'data', 'cocktail-recipes.json');
 const INGREDIENTS_PATH = path.join(__dirname, '..', 'client', 'src', 'data', 'ingredients.json');
+// Zentrale Wörterliste: jeder kanonische englische Begriff genau einmal mit deutschem Namen (ADR 0001)
+const GERMAN_NAMES_PATH = path.join(__dirname, '..', 'client', 'src', 'data', 'german-names.json');
 // Gleiche Werte wie SPIRITS / FLAVOR_TAGS in client/src/components/BarMenuList/cocktailLogic.js
 const SPIRITS = ['gin', 'rum', 'whiskey', 'brandy', 'tequila', 'vodka'];
 const FLAVOR_TAGS = ['sour', 'fruity', 'herbal', 'bitter', 'sweet'];
@@ -56,6 +58,40 @@ function validateIngredients(ingredients, recipes) {
   return { ok: true };
 }
 
+const hasText = (value) => typeof value === 'string' && value.trim() !== '';
+
+// Was einem aktiven Rezept auf Deutsch fehlt (Anleitung, Namen von Zutaten/Garnitur, Glas, Einheiten)
+function missingGerman(recipe, german) {
+  if (!hasText(recipe.instructionsDe)) return 'Missing German instructions';
+  const terms = new Map(Object.entries(german.terms).map(([k, v]) => [normalizeName(k), v]));
+  const rows = [...recipe.ingredients, ...(recipe.garnish || [])];
+  const name = rows.find(r => !hasText(terms.get(normalizeName(r.ingredient))));
+  if (name) return `Missing German name for: ${name.ingredient}`;
+  if (recipe.glassware && !hasText(german.glassware[recipe.glassware])) return `Missing German name for glass: ${recipe.glassware}`;
+  const unit = rows.find(r => typeof german.units[r.unit || ''] !== 'string');
+  if (unit) return `Missing German name for unit: ${unit.unit}`;
+  return null;
+}
+
+function validateGermanNames(german, recipes) {
+  if (!german || typeof german !== 'object') return { ok: false, error: 'Missing German names object' };
+  for (const section of ['terms', 'glassware', 'units']) {
+    if (!german[section] || typeof german[section] !== 'object' || Array.isArray(german[section])) return { ok: false, error: `Missing section: ${section}` };
+  }
+  const seen = new Set();
+  for (const [term, de] of Object.entries(german.terms)) {
+    const key = normalizeName(term);
+    if (!key) return { ok: false, error: 'Empty term' };
+    if (seen.has(key)) return { ok: false, error: `Duplicate term: ${term}` };
+    seen.add(key);
+    if (!hasText(de)) return { ok: false, error: `Missing German name for: ${term}` };
+  }
+  for (const [glass, de] of Object.entries(german.glassware)) if (!hasText(de)) return { ok: false, error: `Missing German name for glass: ${glass}` };
+  const stillUsed = recipes.filter(r => !r.archived).map(r => missingGerman(r, german)).find(Boolean);
+  if (stillUsed && stillUsed !== 'Missing German instructions') return { ok: false, error: `${stillUsed} (still used by a recipe)` };
+  return { ok: true };
+}
+
 function validateRecipeServer(recipe) {
   if (!recipe || typeof recipe !== 'object') return { ok: false, error: 'Missing recipe object' };
   if (!recipe.title || recipe.title.toString().trim() === '') return { ok: false, error: 'Missing title' };
@@ -80,6 +116,9 @@ function validateRecipeServer(recipe) {
     const known = ingredientNames(readJson(INGREDIENTS_PATH));
     const unknown = recipe.ingredients.find(ing => !known.has(normalizeName(ing.ingredient)));
     if (unknown) return { ok: false, error: `Unknown ingredient: ${unknown.ingredient}` };
+    // Aktive Rezepte müssen vollständig deutsch sein – keine Rückfalllogik in der Anzeige
+    const german = missingGerman(recipe, readJson(GERMAN_NAMES_PATH));
+    if (german) return { ok: false, error: german };
   }
   return { ok: true };
 }
@@ -167,6 +206,30 @@ app.put('/api/dev/ingredients', (req, res) => {
   } catch (err) {
     console.error(err.stack || err);
     res.status(500).json({ error: 'Unable to save ingredients.', details: err.message || String(err) });
+  }
+});
+
+// Deutsche Namen lesen / komplett ersetzen
+app.get('/api/dev/german-names', (req, res) => {
+  try {
+    res.json(readJson(GERMAN_NAMES_PATH));
+  } catch (err) {
+    res.status(500).json({ error: 'Unable to read German names file.' });
+  }
+});
+
+app.put('/api/dev/german-names', (req, res) => {
+  try {
+    const valid = validateGermanNames(req.body, readData());
+    if (!valid.ok) {
+      console.error('PUT German names validation failed:', valid.error);
+      return res.status(400).json({ error: valid.error });
+    }
+    writeJson(GERMAN_NAMES_PATH, req.body);
+    res.json(req.body);
+  } catch (err) {
+    console.error(err.stack || err);
+    res.status(500).json({ error: 'Unable to save German names.', details: err.message || String(err) });
   }
 });
 

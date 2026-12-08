@@ -69,6 +69,8 @@
   .recipe-form .ingredient-row { flex-wrap: wrap; }
   .ingredient-hint { flex-basis: 100%; font-size: 12px; color: $medium-grey; }
   .new-ingredient { flex-basis: 100%; padding: 8px; border: 1px dashed $medium-grey; border-radius: 4px; font-size: 12px; }
+  .german-name { flex-basis: 100%; display: block; padding: 6px 8px; border: 1px dashed $medium-grey; border-radius: 4px; font-size: 12px; }
+  .german-name input { margin-left: 6px; padding: 4px; }
   .ingredient-fields { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .ingredient-fields input[type="number"] { width: 64px; padding: 4px; }
   .ingredient-fields .tag.active { background: $dark-grey; color: $light-grey; }
