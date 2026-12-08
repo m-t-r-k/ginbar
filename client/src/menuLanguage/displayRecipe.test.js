@@ -57,6 +57,18 @@ test('every ingredient, garnish, glassware and unit of an active recipe has a Ge
   expect(missing).toEqual([]);
 });
 
+test('instructions follow the Menu Language and keep their uppercase keywords', () => {
+  const negroni = byTitle('Negroni');
+  expect(displayRecipe(negroni, 'en').instructions).toBe(negroni.instructions);
+  expect(displayRecipe(negroni, 'de').instructions).toBe(negroni.instructionsDe);
+  expect(negroni.instructionsDe).toMatch(/\bRÜHREN\b.*\bABSEIHEN\b/);
+});
+
+test('every active recipe has German instructions; archived recipes are exempt', () => {
+  const missing = getActiveRecipes(recipes).filter(r => !(r.instructionsDe || '').trim()).map(r => r.title);
+  expect(missing).toEqual([]);
+});
+
 test('each term appears exactly once in the German dictionary', () => {
   const keys = Object.keys(germanNames.terms).map(normalizeName);
   expect(keys.length).toBe(new Set(keys).size);

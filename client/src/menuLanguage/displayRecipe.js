@@ -39,10 +39,12 @@ const englishLine = ({ amount, unit, ingredient }) => ({
 
 // Alles, was ein Gast zu einem Rezept sieht, in der gewählten Menüsprache
 export const displayRecipe = (recipe, menuLanguage) => {
-  const toLine = menuLanguage === 'de' ? germanLine : englishLine;
+  const german = menuLanguage === 'de';
+  const toLine = german ? germanLine : englishLine;
   return {
     title: recipe.title,
     ingredients: (recipe.ingredients || []).map(toLine),
     garnish: (recipe.garnish || []).map(toLine),
+    instructions: german ? recipe.instructionsDe : recipe.instructions,
   };
 };

@@ -3,9 +3,10 @@ import './BarMenuListItemDetail.scss';
 import { useMenuLanguage } from '../../menuLanguage/MenuLanguageContext';
 import { displayRecipe } from '../../menuLanguage/displayRecipe';
 
-const highlightKeyWord = (string) => {
+// Schlüsselwörter in GROSSBUCHSTABEN hervorheben (auch deutsche wie RÜHREN)
+const highlightKeyWord = (string = '') => {
   return string.split(' ').map((word, i) => {
-    if (word === word.toUpperCase() && word.match(/[A-Z]/)) {
+    if (word === word.toUpperCase() && word.match(/[A-ZÄÖÜ]/)) {
       return <span>{word} </span>;
     }
     return word + ' ';
@@ -34,7 +35,7 @@ const BarMenuListItemDetail = (props) => {
                 ))}
               </ul>
             </div>
-            <p class="simple_text">{highlightKeyWord(props.selectedRecipe.instructions)}</p>
+            <p class="simple_text">{highlightKeyWord(recipe.instructions)}</p>
           </div>
         </div>
       </div>
