@@ -1,21 +1,24 @@
 import React from 'react';
 import './BarMenuItem.scss';
+import { useMenuLanguage } from '../../menuLanguage/MenuLanguageContext';
+import { displayRecipe } from '../../menuLanguage/displayRecipe';
+import { uiText } from '../../menuLanguage/uiText';
 
-class BarMenuItem extends React.Component {
-  render(){
-    return(
-      <section class="recipe-item" id={this.props.id} onClick={this.props.onClick}>
-        {this.props.isNew && <span class="new-badge">New</span>}
-        <span class="recipe-title">{this.props.title}</span>
-          <div class="seperator"/>
-          <div class="recipe-ingredients">
-          {this.props.ingredients.map((ingredient) =>
-            <span class="simple_text">{ingredient.ingredient}</span>
-          )}
-        </div>
-      </section>
-    )
-  }
+const BarMenuItem = (props) => {
+  const { menuLanguage } = useMenuLanguage();
+  const { ingredients } = displayRecipe({ ingredients: props.ingredients }, menuLanguage);
+  return (
+    <section class="recipe-item" id={props.id} onClick={props.onClick}>
+      {props.isNew && <span class="new-badge">{uiText(menuLanguage).newBadge}</span>}
+      <span class="recipe-title">{props.title}</span>
+      <div class="seperator"/>
+      <div class="recipe-ingredients">
+        {ingredients.map((line, i) =>
+          <span key={i} class="simple_text">{line.name}</span>
+        )}
+      </div>
+    </section>
+  );
 };
 
 export default BarMenuItem;

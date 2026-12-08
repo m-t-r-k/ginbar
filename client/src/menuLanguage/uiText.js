@@ -5,12 +5,14 @@ export const UI_TEXT = {
     guideButtonEmphasis: 'Let us pick for you',
     filterLabel: 'Filter:',
     cocktailsSelected: (count) => `${count} cocktails selected`,
+    newBadge: 'New',
   },
   de: {
     guideButton: 'Unentschlossen?',
     guideButtonEmphasis: 'Wir helfen dir bei der Wahl',
     filterLabel: 'Filter:',
     cocktailsSelected: (count) => `${count} ${count === 1 ? 'Cocktail' : 'Cocktails'} ausgewählt`,
+    newBadge: 'Neu',
   },
 };
 
