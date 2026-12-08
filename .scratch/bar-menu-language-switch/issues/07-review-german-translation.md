@@ -8,7 +8,9 @@ Spec: `../spec.md`
 
 **Status:** ready-for-human
 
-- [ ] Review list of all German Names, grouped (ingredients, garnishes, glassware, units), handed to the operator
-- [ ] Review list of German instructions and fixed UI texts handed to the operator
+- [x] Review list of all German Names, grouped (ingredients, garnishes, glassware, units), handed to the operator
+- [x] Review list of German instructions and fixed UI texts handed to the operator
 - [ ] Every glassware name explicitly confirmed or corrected by the operator
 - [ ] Corrections applied; all tests pass
+
+Review list: `../review-de.md`

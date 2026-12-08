@@ -6,11 +6,13 @@ Spec: `../spec.md` · ADR: `docs/adr/0001-english-canonical-names-german-display
 
 **Blocked by:** 02 (German recipe lines), 03 (German instructions)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] "German instructions" field per recipe, loaded and saved with the recipe
-- [ ] "German Name" required when adding a new ingredient or garnish; stored once in the central dictionary
-- [ ] Existing ingredients and garnishes need no new input
-- [ ] Dev server rejects active recipes with missing German instructions or German Names, with a clear message; archived recipes are exempt
-- [ ] Completeness test still passes after saving a recipe through the editor
-- [ ] Verified by hand: add a recipe with a new ingredient and garnish, edit an existing recipe, try saving incomplete German data, reactivate an archived recipe
+- [x] "German instructions" field per recipe, loaded and saved with the recipe
+- [x] "German Name" required when adding a new ingredient or garnish; stored once in the central dictionary
+- [x] Existing ingredients and garnishes need no new input
+- [x] Dev server rejects active recipes with missing German instructions or German Names, with a clear message; archived recipes are exempt
+- [x] Completeness test still passes after saving a recipe through the editor
+- [ ] Verified by hand (UI): add a recipe with a new ingredient and garnish, edit an existing recipe, try saving incomplete German data, reactivate an archived recipe
+
+Note: the dev server validation was verified through its API (11 cases: existing recipe, missing German instructions, archived/reactivated, new garnish/glass without German Name, removing/duplicating/emptying German Names). The editor UI itself is not yet clicked through.

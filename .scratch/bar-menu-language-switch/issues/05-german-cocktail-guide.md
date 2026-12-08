@@ -6,12 +6,12 @@ Spec: `../spec.md` · ADR: `docs/adr/0001-english-canonical-names-german-display
 
 **Blocked by:** 02 (German recipe lines)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Every fixed Cocktail Guide text exists in German and English, keyed by existing ids (ids unchanged)
-- [ ] Near-miss reasons are built in the current Menu Language, including spirit and flavor names inside them
-- [ ] Result cards show German ingredient names in German
-- [ ] Recommendations and near misses are identical in both Menu Languages
-- [ ] Completeness test covers all fixed Cocktail Guide texts in both languages
-- [ ] Cocktail logic and all existing tests unchanged and passing
-- [ ] Verified by hand in the browser in both Menu Languages
+- [x] Every fixed Cocktail Guide text exists in German and English, keyed by existing ids (ids unchanged)
+- [x] Near-miss reasons are built in the current Menu Language, including spirit and flavor names inside them
+- [x] Result cards show German ingredient names in German
+- [x] Recommendations and near misses are identical in both Menu Languages
+- [x] Completeness test covers all fixed Cocktail Guide texts in both languages
+- [x] Cocktail logic and all existing tests unchanged and passing
+- [ ] Verified by hand in the browser in both Menu Languages — open: checked only by a server-side render test (no browser tools); operator checks in the browser

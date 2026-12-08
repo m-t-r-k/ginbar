@@ -6,11 +6,11 @@ Spec: `../spec.md` · ADR: `docs/adr/0001-english-canonical-names-german-display
 
 **Blocked by:** 02 (German recipe lines)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Group headings in German and English, keyed by the existing group ids (ids unchanged)
-- [ ] Chips show German Names in German, sorted by German Name; English unchanged
-- [ ] Selections stay when switching; the same recipes match in both Menu Languages
-- [ ] Completeness test covers the group headings in both languages
-- [ ] Filter logic and all existing tests unchanged and passing
-- [ ] Verified by hand in the browser in both Menu Languages
+- [x] Group headings in German and English, keyed by the existing group ids (ids unchanged)
+- [x] Chips show German Names in German, sorted by German Name; English unchanged
+- [x] Selections stay when switching; the same recipes match in both Menu Languages
+- [x] Completeness test covers the group headings in both languages
+- [x] Filter logic and all existing tests unchanged and passing
+- [ ] Verified by hand in the browser in both Menu Languages — open: checked only by a server-side render test (no browser tools); operator checks in the browser

@@ -6,13 +6,13 @@ Spec: `../spec.md` · ADR: `docs/adr/0001-english-canonical-names-german-display
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Language Switch appears in the main navigation only while the Bar Menu page is shown, including the mobile navigation
-- [ ] Initial Menu Language: stored choice wins; else German for a German browser; else English; with no information, German
-- [ ] Switching takes effect immediately and persists across visits
-- [ ] Guide entry button and filter counter are shown in the current Menu Language (German and English texts)
-- [ ] Selected ingredient filters stay selected when switching
-- [ ] Tests cover the initial Menu Language decision (stored choice, German browser, non-German browser, no information)
-- [ ] All existing tests pass unchanged
-- [ ] Verified by hand in the browser (desktop and mobile width)
+- [x] Language Switch appears in the main navigation only while the Bar Menu page is shown, including the mobile navigation
+- [x] Initial Menu Language: stored choice wins; else German for a German browser; else English; with no information, German
+- [x] Switching takes effect immediately and persists across visits
+- [x] Guide entry button and filter counter are shown in the current Menu Language (German and English texts)
+- [x] Selected ingredient filters stay selected when switching
+- [x] Tests cover the initial Menu Language decision (stored choice, German browser, non-German browser, no information)
+- [x] All existing tests pass unchanged
+- [ ] Verified by hand in the browser (desktop and mobile width) — open: checked only by a server-side render test (no browser tools); operator checks in the browser

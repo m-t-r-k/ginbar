@@ -6,12 +6,14 @@ Spec: `../spec.md` · ADR: `docs/adr/0001-english-canonical-names-german-display
 
 **Blocked by:** 01 (Language Switch and Menu Language)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Central dictionary with a German draft for every ingredient, garnish, glassware and unit used by any recipe
-- [ ] Display module: German converts oz to cl (1 oz = 3 cl, rounded to 0.5 cl, decimal comma) and maps units (teaspoon → BL, dashes → Dash, drops → Tropfen, leaves → Blätter, sprig/twig → Zweig); English output equals today's
-- [ ] Recipe detail view and recipe cards render through the display module; Cocktail Names unchanged
-- [ ] Tests for the display module using real recipes (e.g. 1.5 oz → "4,5 cl", 0.75 oz → "2,5 cl", 0.25 oz → "1 cl", unit mapping, German Names, glassware, English unchanged)
-- [ ] Completeness test: every ingredient, garnish, glassware and unit of an active recipe has a German Name
-- [ ] Canonical English names and all existing logic untouched; all existing tests pass unchanged
-- [ ] Verified by hand in the browser in both Menu Languages
+- [x] Central dictionary with a German draft for every ingredient, garnish, glassware and unit used by any recipe
+- [x] Display module: German converts oz to cl (1 oz = 3 cl, rounded to 0.5 cl, decimal comma) and maps units (teaspoon → BL, dashes → Dash, drops → Tropfen, leaves → Blätter, sprig/twig → Zweig); English output equals today's
+- [x] Recipe detail view and recipe cards render through the display module; Cocktail Names unchanged
+- [x] Tests for the display module using real recipes (e.g. 1.5 oz → "4,5 cl", 0.75 oz → "2,5 cl", 0.25 oz → "1 cl", unit mapping, German Names, glassware, English unchanged)
+- [x] Completeness test: every ingredient, garnish, glassware and unit of an active recipe has a German Name
+- [x] Canonical English names and all existing logic untouched; all existing tests pass unchanged
+- [ ] Verified by hand in the browser in both Menu Languages — open: checked only by a server-side render test (no browser tools); operator checks in the browser
+
+Note: glassware is not displayed anywhere in the Bar Menu today (only inside the instruction text), so no new glassware display was added; the German glass names are in the dictionary and appear in the German instructions.
