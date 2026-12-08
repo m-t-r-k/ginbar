@@ -1,7 +1,7 @@
 import recipes from '../data/cocktail-recipes.json';
 import germanNames from '../data/german-names.json';
-import { getActiveRecipes, normalizeName } from '../components/BarMenuList/cocktailLogic';
-import { displayRecipe, germanName } from './displayRecipe';
+import { getActiveRecipes, getFilterLabel, normalizeName } from '../components/BarMenuList/cocktailLogic';
+import { displayRecipe, displayTerm, germanName, sortByDisplayName } from './displayRecipe';
 
 const byTitle = (title) => recipes.find(r => r.title === title);
 const line = (lines, name) => lines.find(l => l.name === name);
@@ -67,6 +67,19 @@ test('instructions follow the Menu Language and keep their uppercase keywords', 
 test('every active recipe has German instructions; archived recipes are exempt', () => {
   const missing = getActiveRecipes(recipes).filter(r => !(r.instructionsDe || '').trim()).map(r => r.title);
   expect(missing).toEqual([]);
+});
+
+test('every filter chip of an active recipe has a German Name, including collapsed spirits', () => {
+  const labels = getActiveRecipes(recipes).flatMap(r => r.ingredients.map(i => getFilterLabel(i.ingredient)));
+  expect(labels.filter(label => !germanName(label))).toEqual([]);
+  expect(displayTerm('whiskey', 'de')).toBe('Whiskey');
+  expect(displayTerm('whiskey', 'en')).toBe('whiskey');
+});
+
+test('filter chips sort by the name shown in the Menu Language', () => {
+  const chips = ['vodka', 'lemon juice', 'gin'];
+  expect(sortByDisplayName(chips, 'en')).toEqual(['gin', 'lemon juice', 'vodka']);
+  expect(sortByDisplayName(chips, 'de')).toEqual(['gin', 'vodka', 'lemon juice']); // Gin, Wodka, Zitronensaft
 });
 
 test('each term appears exactly once in the German dictionary', () => {

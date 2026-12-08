@@ -8,6 +8,7 @@ import CocktailGuide from '../CocktailGuide/CocktailGuide';
 import { OTHER_GROUP, getIngredientGroup, getFilterLabel, getActiveRecipes, isFiller } from './cocktailLogic';
 import { MenuLanguageContext } from '../../menuLanguage/MenuLanguageContext';
 import { uiText } from '../../menuLanguage/uiText';
+import { displayTerm, sortByDisplayName } from '../../menuLanguage/displayRecipe';
 
 class BarMenuList extends React.Component {
   static contextType = MenuLanguageContext;
@@ -129,7 +130,8 @@ class BarMenuList extends React.Component {
     const { selectedRecipe, overlayVisible, selectedIngredients, activeFilter, guideOpen } = this.state;
     const ingredientGroups = this.groupIngredients(this.extractUniqueIngredients(data));
     const filteredData = this.filterRecipesByIngredients(data, selectedIngredients);
-    const text = uiText(this.context.menuLanguage);
+    const { menuLanguage } = this.context;
+    const text = uiText(menuLanguage);
 
     return (
       <section className="fixed_width masonry_wrap bar_menu_filter">
@@ -148,15 +150,15 @@ class BarMenuList extends React.Component {
             <div className="filters">
               {ingredientGroups.map(group => (
                 <div key={group.name}>
-                  <span>{group.name}:</span>
+                  <span>{text.groups[group.name]}:</span>
                   <ul className='filter'>
-                    {group.ingredients.map(ingredient => (
+                    {sortByDisplayName(group.ingredients, menuLanguage).map(ingredient => (
                       <li
                         key={ingredient}
                         className={selectedIngredients.has(ingredient) ? 'filterItem active' : 'filterItem'}
                         onClick={() => this.toggleIngredientFilter(ingredient)}
                       >
-                        {ingredient}
+                        {displayTerm(ingredient, menuLanguage)}
                       </li>
                     ))}
                   </ul>

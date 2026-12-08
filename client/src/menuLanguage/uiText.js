@@ -6,6 +6,7 @@ export const UI_TEXT = {
     filterLabel: 'Filter:',
     cocktailsSelected: (count) => `${count} cocktails selected`,
     newBadge: 'New',
+    groups: { 'Spirits': 'Spirits', 'Liqueurs & Wine': 'Liqueurs & Wine', 'Syrups & Juices': 'Syrups & Juices', 'Other': 'Other' },
   },
   de: {
     guideButton: 'Unentschlossen?',
@@ -13,6 +14,7 @@ export const UI_TEXT = {
     filterLabel: 'Filter:',
     cocktailsSelected: (count) => `${count} ${count === 1 ? 'Cocktail' : 'Cocktails'} ausgewählt`,
     newBadge: 'Neu',
+    groups: { 'Spirits': 'Spirituosen', 'Liqueurs & Wine': 'Liköre & Wein', 'Syrups & Juices': 'Sirupe & Säfte', 'Other': 'Sonstiges' },
   },
 };
 

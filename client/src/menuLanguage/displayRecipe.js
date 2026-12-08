@@ -21,6 +21,11 @@ const TERMS = new Map(Object.entries(GERMAN_NAMES.terms).map(([en, de]) => [norm
 export const germanName = (term) => TERMS.get(normalizeName(term));
 export const germanGlassware = (glass) => GERMAN_NAMES.glassware[glass];
 
+// Ein einzelner Begriff (z. B. Filter-Chip) in der Menüsprache; die Identität bleibt der kanonische Name
+export const displayTerm = (term, menuLanguage) => (menuLanguage === 'de' ? germanName(term) : term);
+export const sortByDisplayName = (terms, menuLanguage) =>
+  [...terms].sort((a, b) => displayTerm(a, menuLanguage).localeCompare(displayTerm(b, menuLanguage), menuLanguage));
+
 const CL_PER_OZ = 3;
 // 1 oz = 3 cl, auf 0,5 cl gerundet, mit Komma
 const toCl = (amount) => String(Math.round(Number(amount) * CL_PER_OZ * 2) / 2).replace('.', ',');
