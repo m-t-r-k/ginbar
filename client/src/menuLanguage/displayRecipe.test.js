@@ -11,7 +11,7 @@ test('German shows oz as cl, rounded to 0.5 cl with a decimal comma', () => {
   expect(line(martini.ingredients, 'Gin')).toEqual({ amount: '4,5', unit: 'cl', name: 'Gin' });
 
   const espresso = displayRecipe(byTitle('Espresso Martini'), 'de');
-  expect(line(espresso.ingredients, 'Demerara-Sirup (2:1)')).toMatchObject({ amount: '1', unit: 'cl' });
+  expect(line(espresso.ingredients, 'Demerara-Sirup')).toMatchObject({ amount: '1', unit: 'cl' });
 
   const lines = displayRecipe({ ingredients: [0.75, 0.66, 2].map(amount => ({ amount, unit: 'oz', ingredient: 'gin' })) }, 'de').ingredients;
   expect(lines.map(l => l.amount)).toEqual(['2,5', '2', '6']);

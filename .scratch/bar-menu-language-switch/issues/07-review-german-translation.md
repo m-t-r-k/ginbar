@@ -6,11 +6,11 @@ Spec: `../spec.md`
 
 **Blocked by:** 02 (German recipe lines), 03 (German instructions), 05 (German Cocktail Guide)
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] Review list of all German Names, grouped (ingredients, garnishes, glassware, units), handed to the operator
 - [x] Review list of German instructions and fixed UI texts handed to the operator
-- [ ] Every glassware name explicitly confirmed or corrected by the operator
-- [ ] Corrections applied; all tests pass
+- [x] Every glassware name explicitly confirmed or corrected by the operator
+- [x] Corrections applied; all tests pass
 
 Review list: `../review-de.md`

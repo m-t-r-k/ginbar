@@ -24,12 +24,12 @@ Das Glas wird im Bar Menu nicht separat angezeigt, sondern steckt im Anleitungst
 | adamus dry gin | Adamus Dry Gin | |
 | Angustora bitters | Angostura Bitters | |
 | Aperol | Aperol | |
-| apricot brandy | Apricot Brandy | |
+| apricot brandy | Aprikosen Likör | |
 | basil | Basilikum | |
 | Bénédictine | Bénédictine | |
-| blanc vermouth | weißer Wermut | |
+| blanc vermouth | halbtrockener Wermut | |
 | bourbon | Bourbon | |
-| brandy | Weinbrand | |
+| brandy | Brandy | |
 | Calvados | Calvados | |
 | Campari | Campari | |
 | chocolate bitters | Schokoladen-Bitters | |
@@ -37,10 +37,10 @@ Das Glas wird im Bar Menu nicht separat angezeigt, sondern steckt im Anleitungst
 | cola | Cola | |
 | crème de cassis | Crème de Cassis | |
 | crème de menthe | Crème de Menthe | |
-| dark crème de cacao | Crème de Cacao braun | |
+| dark crème de cacao | dunkle Crème de Cacao | |
 | dark rum | dunkler Rum | |
 | dry vermouth | trockener Wermut | |
-| Earl Grey-infused gin | Gin mit Earl Grey | |
+| Earl Grey-infused gin | Earl Grey Gin-Infusion | |
 | egg white | Eiweiß | |
 | espresso | Espresso | |
 | gin | Gin | |
@@ -48,7 +48,7 @@ Das Glas wird im Bar Menu nicht separat angezeigt, sondern steckt im Anleitungst
 | ginger liqueur | Ingwerlikör | |
 | Green Chartreuse | Grüne Chartreuse | |
 | grenadine | Grenadine | |
-| half-and-half | Milch & Sahne (1:1) | |
+| half-and-half | Milch & Sahne | |
 | lavender syrup | Lavendelsirup | |
 | lemon juice | Zitronensaft | |
 | light rum | weißer Rum | |
@@ -57,13 +57,13 @@ Das Glas wird im Bar Menu nicht separat angezeigt, sondern steckt im Anleitungst
 | orange bitters | Orangen-Bitters | |
 | orange curaçao | Orange Curaçao | |
 | orange juice | Orangensaft | |
-| orgeat syrup | Mandelsirup (Orgeat) | |
+| orgeat syrup | Orgeat | |
 | Peychaud's bitters | Peychaud's Bitters | |
 | raspberry syrup | Himbeersirup | |
 | red wine | Rotwein | |
-| rich demerara syrup | Demerara-Sirup (2:1) | |
+| rich demerara syrup | Demerara-Sirup | |
 | rosmary geist | Rosmaringeist | |
-| ruby port | Ruby Port | |
+| ruby port | Ruby Portwein | |
 | rum | Rum | |
 | rye whiskey | Rye Whiskey | |
 | sherry | Sherry | |
@@ -71,16 +71,16 @@ Das Glas wird im Bar Menu nicht separat angezeigt, sondern steckt im Anleitungst
 | sloe gin | Sloe Gin | |
 | soda water | Sodawasser | |
 | spiced rum | Spiced Rum | |
-| sweet vermouth | roter Wermut | |
+| sweet vermouth | süßer Wermut | |
 | tabasco | Tabasco | |
 | tequila | Tequila | |
 | thyme syrup | Thymiansirup | |
-| thyme-infused gin | Gin mit Thymian | |
+| thyme-infused gin | Thymian Gin-Infusion | |
 | triple sec | Triple Sec | |
 | vanilla syrup | Vanillesirup | |
 | vodka | Wodka | |
 | whiskey | Whiskey | |
-| white crème de cacao | Crème de Cacao weiß | |
+| white crème de cacao | helle Crème de Cacao | |
 | winter orange syrup | Winterorangen-Sirup | |
 | Yellow Chartreuse | Gelbe Chartreuse | |
 
