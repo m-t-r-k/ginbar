@@ -62,15 +62,15 @@ const GERMAN_OPTIONS = {
     strong: { label: 'Kräftig', hint: 'Stark, vor allem Spirituose' },
   },
   flavors: {
-    sour: { label: 'Frisch & sauer' },
+    sour: { label: 'Frisch & Sauer' },
     fruity: { label: 'Fruchtig' },
-    herbal: { label: 'Kräutrig & floral' },
-    bitter: { label: 'Bitter & aromatisch' },
-    sweet: { label: 'Süß & cremig' },
+    herbal: { label: 'Kräutrig & Floral' },
+    bitter: { label: 'Bitter & Aromatisch' },
+    sweet: { label: 'Süß & Cremig' },
   },
   length: {
-    short: { label: 'Kurz & intensiv', hint: 'Pur oder auf Eis' },
-    long: { label: 'Lang & erfrischend', hint: 'Hohes Glas, viel Eis' },
+    short: { label: 'Kurz & Intensiv', hint: 'Pur oder auf Eis' },
+    long: { label: 'Lang & Erfrischend', hint: 'Hohes Glas, viel Eis' },
   },
 };
 

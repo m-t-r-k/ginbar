@@ -38,7 +38,7 @@ test('near-miss reasons are German in German and unchanged in English', () => {
     expect(nearMissReason(miss, 'de')).toMatch(/^(etwas stärker als gewünscht|etwas leichter|mit .+|wird (lang|kurz) serviert|anderer Geschmack: .+)$/);
   });
   const flavorMiss = { criterion: 'flavor', recipe: { flavors: ['sour', 'bitter'] }, evaluation: {} };
-  expect(nearMissReason(flavorMiss, 'de')).toBe('anderer Geschmack: Frisch & sauer, Bitter & aromatisch');
+  expect(nearMissReason(flavorMiss, 'de')).toBe('anderer Geschmack: Frisch & Sauer, Bitter & Aromatisch');
   const spiritMiss = { criterion: 'spirits', recipe: {}, evaluation: { spirits: { disliked: ['rum', 'brandy'] } } };
   expect(nearMissReason(spiritMiss, 'de')).toBe('mit Rum & Brandy');
 });
