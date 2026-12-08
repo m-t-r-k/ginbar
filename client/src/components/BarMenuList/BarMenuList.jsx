@@ -6,8 +6,12 @@ import BarMenuListItemDetail from '../BarMenuListItemDetail/BarMenuListItemDetai
 import '../GinList/GinList.scss';
 import CocktailGuide from '../CocktailGuide/CocktailGuide';
 import { OTHER_GROUP, getIngredientGroup, getFilterLabel, getActiveRecipes, isFiller } from './cocktailLogic';
+import { MenuLanguageContext } from '../../menuLanguage/MenuLanguageContext';
+import { uiText } from '../../menuLanguage/uiText';
 
 class BarMenuList extends React.Component {
+  static contextType = MenuLanguageContext;
+
   state = {
     selectedRecipe: null,
     selectedIngredients: new Set(),
@@ -125,16 +129,17 @@ class BarMenuList extends React.Component {
     const { selectedRecipe, overlayVisible, selectedIngredients, activeFilter, guideOpen } = this.state;
     const ingredientGroups = this.groupIngredients(this.extractUniqueIngredients(data));
     const filteredData = this.filterRecipesByIngredients(data, selectedIngredients);
+    const text = uiText(this.context.menuLanguage);
 
-    return ( 
+    return (
       <section className="fixed_width masonry_wrap bar_menu_filter">
         <div className="padding_for_filter">
           <button className="guide-trigger" onClick={() => this.setState({ guideOpen: true })}>
-            Not sure? <span>Let us pick for you</span>
+            {text.guideButton} <span>{text.guideButtonEmphasis}</span>
           </button>
           <div className={activeFilter ? "filter_wrapper active" : "filter_wrapper"}>
             <div className='filterButton clearfix' onClick={this.toggleFilter}>
-              <span>Filter:  <span>{filteredData.length} cocktails selected</span></span>
+              <span>{text.filterLabel}  <span>{text.cocktailsSelected(filteredData.length)}</span></span>
               <div className='filterIcon'>
                 <span></span>
                 <span></span>

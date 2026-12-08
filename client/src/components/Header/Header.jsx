@@ -2,7 +2,29 @@ import React, { useState, useEffect } from "react";
 import { NavLink } from "react-router";
 import './Header.scss';
 import { useLocation } from "react-router";
-  
+import { MENU_LANGUAGES } from "../../menuLanguage/menuLanguage";
+import { useMenuLanguage } from "../../menuLanguage/MenuLanguageContext";
+
+// Sprachumschalter nur auf der Bar-Menu-Seite: der Rest der Seite ist (noch) nur deutsch
+const LanguageSwitch = () => {
+  const { menuLanguage, setMenuLanguage } = useMenuLanguage();
+  return (
+    <span className="languageSwitch" role="group" aria-label="Sprache / Language">
+      {MENU_LANGUAGES.map(language => (
+        <button
+          key={language}
+          type="button"
+          className={language === menuLanguage ? "active" : ""}
+          aria-pressed={language === menuLanguage}
+          onClick={() => setMenuLanguage(language)}
+        >
+          {language.toUpperCase()}
+        </button>
+      ))}
+    </span>
+  );
+};
+
 function Header(darkHeader) {
 
   const location = useLocation();
@@ -50,6 +72,7 @@ function Header(darkHeader) {
               <NavLink to="/dev-edit-recipes/" onClick={toggleNav}>Edit Recipes</NavLink>
             )}
             <NavLink to="/imprint/" className={"imprint"} onClick={toggleNav}>Impressum</NavLink>
+            {location.pathname.startsWith('/bar-menu') && <LanguageSwitch />}
           </nav>
           <div className="mobileNavWrap" onClick={toggleNav}>
             <div className="mobileNav">

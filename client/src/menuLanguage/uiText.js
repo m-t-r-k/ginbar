@@ -1,0 +1,17 @@
+// Feste Texte des Bar Menus in beiden Menüsprachen. Die Logik-IDs bleiben englisch (ADR 0001).
+export const UI_TEXT = {
+  en: {
+    guideButton: 'Not sure?',
+    guideButtonEmphasis: 'Let us pick for you',
+    filterLabel: 'Filter:',
+    cocktailsSelected: (count) => `${count} cocktails selected`,
+  },
+  de: {
+    guideButton: 'Unentschlossen?',
+    guideButtonEmphasis: 'Wir helfen dir bei der Wahl',
+    filterLabel: 'Filter:',
+    cocktailsSelected: (count) => `${count} ${count === 1 ? 'Cocktail' : 'Cocktails'} ausgewählt`,
+  },
+};
+
+export const uiText = (menuLanguage) => UI_TEXT[menuLanguage];
