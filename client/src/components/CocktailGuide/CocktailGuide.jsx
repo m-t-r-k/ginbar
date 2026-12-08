@@ -4,15 +4,17 @@ import {
   STRENGTH_OPTIONS, FLAVOR_PROFILES, SPIRIT_OPTIONS, LENGTH_OPTIONS,
   getCandidates, recommend, getNearMisses
 } from '../BarMenuList/cocktailLogic';
+import { useMenuLanguage } from '../../menuLanguage/MenuLanguageContext';
+import { guideText, optionText, nearMissReason } from '../../menuLanguage/guideText';
+import { displayTerm } from '../../menuLanguage/displayRecipe';
 
 // Radio-Schritte springen beim Antippen weiter, Mehrfachauswahl braucht "Next"
+// Fragen und Hinweise stehen in der Menüsprache in guideText (gleiche Schlüssel)
 export const STEPS = [
-  { key: 'strength', type: 'radio', question: 'How strong would you like it?', options: STRENGTH_OPTIONS },
-  { key: 'flavors', type: 'multi', question: 'What are you in the mood for?', hint: 'Pick as many as you like – or none to be surprised.',
-    options: FLAVOR_PROFILES },
-  { key: 'spirits', type: 'multi', question: 'Which spirits do you like?', hint: 'Pick none if you like them all.',
-    options: SPIRIT_OPTIONS },
-  { key: 'length', type: 'radio', question: 'Short & intense or long & refreshing?', options: LENGTH_OPTIONS },
+  { key: 'strength', type: 'radio', options: STRENGTH_OPTIONS },
+  { key: 'flavors', type: 'multi', options: FLAVOR_PROFILES },
+  { key: 'spirits', type: 'multi', options: SPIRIT_OPTIONS },
+  { key: 'length', type: 'radio', options: LENGTH_OPTIONS },
 ];
 
 const EMPTY_ANSWERS = { flavors: [], spirits: [] };
@@ -33,6 +35,8 @@ const shuffle = (list) => {
 const CocktailGuide = ({ recipes, onSelect, onClose }) => {
   // Einmal mischen, damit Gleichstände im Ranking nicht immer dieselben Drinks liefern
   const pool = useMemo(() => shuffle(recipes), [recipes]);
+  const { menuLanguage } = useMenuLanguage();
+  const text = guideText(menuLanguage);
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState(EMPTY_ANSWERS);
   const [showResults, setShowResults] = useState(false);
@@ -91,7 +95,7 @@ const CocktailGuide = ({ recipes, onSelect, onClose }) => {
 
   const renderOptions = (key, options, type) => (
     <div className={type === 'radio' ? 'guide_options cards' : 'guide_options chips'}>
-      {options.map(option => (
+      {options.map(option => optionText(key, option, menuLanguage)).map(option => (
         <button
           key={option.id}
           className={isSelected(key, option.id) ? 'selected' : ''}
@@ -110,9 +114,9 @@ const CocktailGuide = ({ recipes, onSelect, onClose }) => {
       <strong>{recipe.title}</strong>
       {reason && <span className="result_reason">{reason}</span>}
       <span className="result_ingredients">
-        {(recipe.ingredients || []).map(i => i.ingredient).filter(Boolean).join(' · ')}
+        {(recipe.ingredients || []).map(i => i.ingredient).filter(Boolean).map(name => displayTerm(name, menuLanguage)).join(' · ')}
       </span>
-      <span className="result_link">View recipe →</span>
+      <span className="result_link">{text.viewRecipe}</span>
     </button>
   );
 
@@ -120,16 +124,16 @@ const CocktailGuide = ({ recipes, onSelect, onClose }) => {
   const nearMisses = showResults ? getNearMisses(pool, answers, MAX_RESULTS) : [];
 
   return (
-    <div className="cocktail_guide" role="dialog" aria-modal="true" aria-label="Cocktail guide" onClick={onClose}>
+    <div className="cocktail_guide" role="dialog" aria-modal="true" aria-label={text.dialogLabel} onClick={onClose}>
       <div className="guide_panel" onClick={e => e.stopPropagation()}>
         <div className="guide_header">
-          <span className="guide_title">Cocktail Guide</span>
-          <ol className="guide_progress" aria-label="Progress">
+          <span className="guide_title">{text.title}</span>
+          <ol className="guide_progress" aria-label={text.progressLabel}>
             {STEPS.map((s, i) => (
               <li key={s.key} className={showResults || i <= stepIndex ? 'done' : ''}></li>
             ))}
           </ol>
-          <button className="guide_close" onClick={onClose} aria-label="Close guide">
+          <button className="guide_close" onClick={onClose} aria-label={text.closeLabel}>
             <span></span><span></span>
           </button>
         </div>
@@ -137,26 +141,26 @@ const CocktailGuide = ({ recipes, onSelect, onClose }) => {
         <div className="guide_body">
           {!showResults ? (
             <fieldset>
-              <legend>{step.question}</legend>
-              {step.hint && <p className="guide_hint">{step.hint}</p>}
+              <legend>{text.questions[step.key]}</legend>
+              {text.hints[step.key] && <p className="guide_hint">{text.hints[step.key]}</p>}
               {renderOptions(step.key, step.options, step.type)}
             </fieldset>
           ) : (
             <div className="guide_results">
               {picks.length > 0 ? (
                 <>
-                  <h3>Our picks for you</h3>
+                  <h3>{text.picks}</h3>
                   {picks.map(recipe => renderCard(recipe))}
                 </>
               ) : nearMisses.length > 0 ? (
-                <h3>No perfect match – but you might like these</h3>
+                <h3>{text.noPerfectMatch}</h3>
               ) : (
-                <p className="guide_hint">Nothing fits all your answers – try fewer restrictions.</p>
+                <p className="guide_hint">{text.nothingFits}</p>
               )}
               {nearMisses.length > 0 && (
                 <div className="guide_also">
-                  {picks.length > 0 && <h4>Also interesting</h4>}
-                  {nearMisses.map(({ recipe, reason }) => renderCard(recipe, reason))}
+                  {picks.length > 0 && <h4>{text.alsoInteresting}</h4>}
+                  {nearMisses.map(miss => renderCard(miss.recipe, nearMissReason(miss, menuLanguage)))}
                 </div>
               )}
             </div>
@@ -164,16 +168,16 @@ const CocktailGuide = ({ recipes, onSelect, onClose }) => {
         </div>
 
         <div className="guide_footer">
-          <button className="ghost" onClick={back} disabled={!showResults && stepIndex === 0}>Back</button>
+          <button className="ghost" onClick={back} disabled={!showResults && stepIndex === 0}>{text.back}</button>
           {showResults ? (
-            <button className="primary" onClick={restart}>Start over</button>
+            <button className="primary" onClick={restart}>{text.startOver}</button>
           ) : (
             <>
               <button className="ghost" onClick={() => setShowResults(true)}>
-                Recommend now <span>({candidateCount})</span>
+                {text.recommendNow} <span>({candidateCount})</span>
               </button>
               {step.type === 'multi' && (
-                <button className="primary" onClick={() => advance(answers)}>Next</button>
+                <button className="primary" onClick={() => advance(answers)}>{text.next}</button>
               )}
             </>
           )}

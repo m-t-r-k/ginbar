@@ -183,6 +183,8 @@ export const getNearMisses = (recipes, answers, count = 3) => {
     .slice(0, count)
     .map(recipe => {
       const e = evaluate(recipe, answers);
-      return { recipe, reason: NEAR_MISS_REASON[failedCriterion(e)](e, recipe) };
+      const criterion = failedCriterion(e);
+      // criterion + evaluation erlauben der Anzeige, die Begründung in der Menüsprache zu bauen
+      return { recipe, reason: NEAR_MISS_REASON[criterion](e, recipe), criterion, evaluation: e };
     });
 };
