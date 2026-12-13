@@ -3,10 +3,11 @@ import './BarMenuItem.scss';
 import { useMenuLanguage } from '../../menuLanguage/MenuLanguageContext';
 import { displayRecipe } from '../../menuLanguage/displayRecipe';
 import { uiText } from '../../menuLanguage/uiText';
+import { isTextureAgent } from '../BarMenuList/cocktailLogic';
 
 const BarMenuItem = (props) => {
   const { menuLanguage } = useMenuLanguage();
-  const { ingredients } = displayRecipe({ ingredients: props.ingredients }, menuLanguage);
+  const { ingredients } = displayRecipe({ ingredients: (props.ingredients || []).filter(i => !isTextureAgent(i.ingredient)) }, menuLanguage);
   return (
     <section class="recipe-item" id={props.id} onClick={props.onClick}>
       {props.isNew && <span class="new-badge">{uiText(menuLanguage).newBadge}</span>}

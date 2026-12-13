@@ -6,7 +6,7 @@ import BarMenuListItemDetail from '../BarMenuListItemDetail/BarMenuListItemDetai
 import '../GinList/GinList.scss';
 import Switch from 'react-switch';
 import CocktailGuide from '../CocktailGuide/CocktailGuide';
-import { OTHER_GROUP, getIngredientGroup, getFilterLabel, getActiveRecipes, isFiller, isNonAlcoholic } from './cocktailLogic';
+import { OTHER_GROUP, getIngredientGroup, getFilterLabel, getActiveRecipes, isFiller, isNonAlcoholic, isTextureAgent } from './cocktailLogic';
 import { MenuLanguageContext } from '../../menuLanguage/MenuLanguageContext';
 import { uiText } from '../../menuLanguage/uiText';
 import { displayTerm, sortByDisplayName } from '../../menuLanguage/displayRecipe';
@@ -57,7 +57,7 @@ class BarMenuList extends React.Component {
     recipes.forEach(recipe => {
       if (recipe.ingredients && Array.isArray(recipe.ingredients)) {
         recipe.ingredients.forEach(ing => {
-          if (ing.ingredient && !isFiller(ing.ingredient) && ing.unit === 'oz' && ing.amount && Number(ing.amount) >= 0.5) {
+          if (ing.ingredient && !isFiller(ing.ingredient) && !isTextureAgent(ing.ingredient) && ing.unit === 'oz' && ing.amount && Number(ing.amount) >= 0.5) {
             ingredients.add(getFilterLabel(ing.ingredient));
           }
         });

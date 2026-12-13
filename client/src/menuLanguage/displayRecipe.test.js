@@ -1,7 +1,7 @@
 import recipes from '../data/cocktail-recipes.json';
 import germanNames from '../data/german-names.json';
 import { getActiveRecipes, getFilterLabel, normalizeName } from '../components/BarMenuList/cocktailLogic';
-import { displayRecipe, displayTerm, germanName, sortByDisplayName } from './displayRecipe';
+import { decimalToFraction, displayRecipe, displayTerm, germanName, sortByDisplayName } from './displayRecipe';
 
 const byTitle = (title) => recipes.find(r => r.title === title);
 const line = (lines, name) => lines.find(l => l.name === name);
@@ -85,4 +85,9 @@ test('filter chips sort by the name shown in the Menu Language', () => {
 test('each term appears exactly once in the German dictionary', () => {
   const keys = Object.keys(germanNames.terms).map(normalizeName);
   expect(keys.length).toBe(new Set(keys).size);
+});
+
+test('thirds show as fractions, however they were rounded', () => {
+  expect(['0.33', 0.3333, 0.33333].map(decimalToFraction)).toEqual(['⅓', '⅓', '⅓']);
+  expect([0.66, 0.66667, 1.66667].map(decimalToFraction)).toEqual(['⅔', '⅔', '1⅔']);
 });

@@ -56,10 +56,15 @@ function IngredientFields({ entry, onChange }) {
   );
 }
 
-// "1,5" -> 1.5, ".5" -> 0.5; Nicht-Zahlen ("top up") bleiben Text
-const normalizeAmount = (amount) => {
+// "1,5" -> 1.5, ".5" -> 0.5, "1/3" -> 0.33333, "1 1/2" -> 1.5; Nicht-Zahlen ("top up") bleiben Text
+export const normalizeAmount = (amount) => {
   const str = (amount ?? '').toString().trim().replace(',', '.');
   if (str === '') return '';
+  const fraction = str.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/);
+  if (fraction && Number(fraction[3]) !== 0) {
+    const [, whole = 0, num, den] = fraction;
+    return Math.round((Number(whole) + Number(num) / Number(den)) * 1e5) / 1e5;
+  }
   const num = Number(str.startsWith('.') ? '0' + str : str);
   return Number.isNaN(num) ? str : num;
 };
@@ -183,11 +188,12 @@ function EditRecipes() {
 
   const draftFor = (name) => pending[normalizeName(name)] ?? estimateIngredient(name);
   const setDraft = (name, entry) => setPending(prev => ({ ...prev, [normalizeName(name)]: entry }));
-  const usageCount = (name) => recipes.filter(r => (r.ingredients || []).some(i => normalizeName(i.ingredient) === normalizeName(name))).length;
+  const usageCount = (name) => recipes.filter(r => [...(r.ingredients || []), ...(r.garnish || [])].some(i => normalizeName(i.ingredient) === normalizeName(name))).length;
 
-  const handleEdit = (recipe) => {
+  // Kopieren = wie Bearbeiten, aber ohne ID: Speichern legt ein neues Rezept an
+  const handleEdit = (recipe, copy = false) => {
     setForm({
-      title: recipe.title || '',
+      title: copy ? `${recipe.title} (copy)` : recipe.title || '',
       glassware: recipe.glassware || '',
       instructions: recipe.instructions || '',
       instructionsDe: recipe.instructionsDe || '',
@@ -196,7 +202,7 @@ function EditRecipes() {
       ingredients: recipe.ingredients && recipe.ingredients.length ? recipe.ingredients : [emptyIngredient()],
       garnish: recipe.garnish && recipe.garnish.length ? recipe.garnish : [emptyGarnish()],
     });
-    setEditingId(recipe.id);
+    setEditingId(copy ? null : recipe.id);
     resetMessages();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -549,6 +555,7 @@ function EditRecipes() {
                               role="switch" aria-checked={!archived}
                               title={archived ? 'Activate' : 'Deactivate'} aria-label="Active">{archived ? '☐' : '☑'}</button>
                             <button className="small edit" onClick={() => handleEdit(r)}>Edit</button>
+                            <button className="small edit" onClick={() => handleEdit(r, true)}>Copy</button>
                             <button className="small danger" onClick={() => handleDelete(r.id)}>Delete</button>
                           </div>
                         </li>

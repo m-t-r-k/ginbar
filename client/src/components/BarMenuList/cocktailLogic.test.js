@@ -3,7 +3,7 @@ import ingredients from '../../data/ingredients.json';
 import {
   STRENGTH_OPTIONS, FLAVOR_PROFILES, SPIRIT_OPTIONS, LENGTH_OPTIONS,
   getCandidates, getStrengthLevel, suggestFlavors, getFilterLabel, getSpirits, FLAVOR_TAGS, evaluate, recommend, getNearMisses,
-  getAbv, getIngredient, STRENGTH_TARGET, isNonAlcoholic, findIngredient, getActiveRecipes, isFiller
+  getAbv, getIngredient, STRENGTH_TARGET, isNonAlcoholic, isTextureAgent, findIngredient, getActiveRecipes, isFiller
 } from './cocktailLogic';
 
 const byTitle = (title) => recipes.find(r => r.title === title);
@@ -195,4 +195,9 @@ test('alcohol-free drinks get their own level and never get alcohol as alternati
   const near = getNearMisses(list, answers, 50).map(n => n.recipe);
   expect(titles(near)).toContain('Virgin');
   near.forEach(r => expect(isNonAlcoholic(r)).toBe(true));
+});
+
+test('texture agents are recognised regardless of spelling case', () => {
+  expect(['gum arabic', ' Gum Arabic ', 'Glycerin'].every(isTextureAgent)).toBe(true);
+  expect(isTextureAgent('simple syrup')).toBe(false);
 });
