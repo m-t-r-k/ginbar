@@ -64,8 +64,9 @@ const INGREDIENT_MAP = new Map(Object.entries(INGREDIENTS).map(([k, v]) => [norm
 export const getIngredient = (name) => INGREDIENT_MAP.get(normalizeName(name)) ?? estimateIngredient(name || '');
 export const isFiller = (name) => getIngredient(name).filler === true;
 // Texturzusätze ohne Geschmack: nicht in der Rezeptübersicht und nicht im Filter, nur im Rezept-Detail
-export const TEXTURE_AGENTS = ['gum arabic', 'glycerin'];
-export const isTextureAgent = (name) => TEXTURE_AGENTS.includes(normalizeName(name));
+// Enthält-Treffer, damit auch "gum arabic solution" oder "glycerine" greifen
+export const TEXTURE_AGENTS = /gum arabic|glycerin/i;
+export const isTextureAgent = (name) => TEXTURE_AGENTS.test(name || '');
 
 export const getActiveRecipes = (recipes) => recipes.filter(r => !r.archived);
 

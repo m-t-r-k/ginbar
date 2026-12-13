@@ -3,6 +3,8 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px 20px;
+    // Liste wird auf Filterhöhe gestreckt – Zeilen nicht mitstrecken, sonst sind wenige Rezepte riesig
+    align-content: start;
 
     @media screen and (max-width: 1000px) {
         grid-template-columns: 1fr;

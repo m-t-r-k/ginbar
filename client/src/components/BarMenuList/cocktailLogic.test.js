@@ -198,6 +198,6 @@ test('alcohol-free drinks get their own level and never get alcohol as alternati
 });
 
 test('texture agents are recognised regardless of spelling case', () => {
-  expect(['gum arabic', ' Gum Arabic ', 'Glycerin'].every(isTextureAgent)).toBe(true);
+  expect(['gum arabic', ' Gum Arabic ', 'gum arabic solution', 'Glycerin', 'glycerine'].every(isTextureAgent)).toBe(true);
   expect(isTextureAgent('simple syrup')).toBe(false);
 });
