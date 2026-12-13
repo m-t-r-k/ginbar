@@ -70,7 +70,28 @@
     "whiskey": "Whiskey",
     "white crème de cacao": "helle Crème de Cacao",
     "winter orange syrup": "Winterorangen-Sirup",
-    "Yellow Chartreuse": "Gelbe Chartreuse"
+    "Yellow Chartreuse": "Gelbe Chartreuse",
+    "hibiscus infusion": "Hibiskusaufguss",
+    "orange cordial": "Orangen-Cordial",
+    "Earl Grey infusion": "Earl Grey-Aufguss",
+    "grapefruit bitters": "Grapefruit-Bitters",
+    "peach bitters": "Pfirsich-Bitters",
+    "Sanbitter": "Sanbitter",
+    "soda": "Soda",
+    "rose blossom infusion": "Rosenblüten-Aufguss",
+    "Tanqueray 0.0": "Tanqueray 0.0",
+    "rose water": "Rosenwasser",
+    "salin": "Salin",
+    "W/OUT Italian Aperitivo": "W/OUT Italian Aperitivo",
+    "Needle non-alcoholic": "Needle Alkoholfrei",
+    "Easip American Malt": "Easip American Malt",
+    "walnu bitters": "Walnuss-Bitters",
+    "gum arabic solution": "Gum-Arabic Lösung",
+    "sage infusion": "Salbei-Aufguss",
+    "Undone No. 2": "Undone No. 2",
+    "apple cider syrup": "Apfelsirup",
+    "sage syrup": "Salbeisirup",
+    "olive bitters": "Oliven-Bitters"
   },
   "glassware": {
     "Cocktail glass": "Cocktailglas",
@@ -79,7 +100,8 @@
     "Double old-fashioned glass": "Double Old Fashioned",
     "Highball glass": "Highballglas",
     "Nick & Nora glass": "Nick-&-Nora-Glas",
-    "Rocks glass": "Tumbler"
+    "Rocks glass": "Tumbler",
+    "Vine glass": "Weinglas"
   },
   "units": {
     "": "",
