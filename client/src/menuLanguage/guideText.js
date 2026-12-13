@@ -57,6 +57,7 @@ export const GUIDE_TEXT = {
 
 const GERMAN_OPTIONS = {
   strength: {
+    nonalc: { label: 'Alkoholfrei', hint: 'Ganz ohne Alkohol' },
     light: { label: 'Leicht', hint: 'Entspannt, wenig Alkohol' },
     balanced: { label: 'Ausgewogen', hint: 'Spürbar, aber rund' },
     strong: { label: 'Kräftig', hint: 'Stark, vor allem Spirituose' },

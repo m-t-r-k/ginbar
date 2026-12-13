@@ -26,11 +26,20 @@ function writeJson(file, data) {
 
 // "New"-Badge: neu angelegte Rezepte bekommen new: true. Sobald NEW_LIMIT neuere aktive New-Rezepte existieren,
 // ist das Flag endgültig weg (nie zurück). Deaktivierte behalten es bis dahin. Gleiche Regel prüft cocktailLogic.test.js.
+// Alkoholfreie Drinks bekommen nie ein New-Badge und zählen nicht mit.
 const NEW_LIMIT = 3;
+// Gleiche Regel wie isNonAlcoholic in cocktailLogic.js: Dashes/Drops zählen nicht, unbekannte Zutaten gelten als alkoholisch
+const isNonAlcoholic = (recipe, ingredients) => {
+  const abv = new Map(Object.entries(ingredients).map(([k, v]) => [normalizeName(k), v.abv]));
+  return !(recipe.ingredients || [])
+    .some(i => !['dashes', 'drops'].includes(i.unit) && (abv.get(normalizeName(i.ingredient)) ?? 1) > 0);
+};
 const pruneNewFlags = (data) => {
-  const activeNewIds = data.filter(r => r.new && !r.archived).map(r => r.id);
+  const ingredients = readJson(INGREDIENTS_PATH);
+  const counts = (r) => r.new && !isNonAlcoholic(r, ingredients);
+  const activeNewIds = data.filter(r => counts(r) && !r.archived).map(r => r.id);
   return data.map(({ new: isNew, ...r }) =>
-    (isNew && activeNewIds.filter(id => id > r.id).length < NEW_LIMIT ? { ...r, new: true } : r));
+    (counts({ ...r, new: isNew }) && activeNewIds.filter(id => id > r.id).length < NEW_LIMIT ? { ...r, new: true } : r));
 };
 
 const readData = () => readJson(DATA_PATH);

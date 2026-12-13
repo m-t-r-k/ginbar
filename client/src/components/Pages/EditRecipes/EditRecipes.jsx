@@ -24,7 +24,7 @@ function GermanNameField({ section, term, german, drafts, setDrafts }) {
   const key = draftKey(section, term);
   return (
     <label className="german-name">
-      German name for “{term}” <input value={drafts[key] || ''} onChange={e => setDrafts(prev => ({ ...prev, [key]: e.target.value }))} />
+      German name for “{term}” <input value={drafts[key] || ''} placeholder={term} onChange={e => setDrafts(prev => ({ ...prev, [key]: e.target.value }))} />
     </label>
   );
 }
@@ -256,19 +256,15 @@ function EditRecipes() {
       ...[...ingredients, ...garnish].map(i => ['units', i.unit]),
     ].filter(([section, term]) => germanFor(german, section, term) === undefined)
       .filter(([section, term], i, all) => all.findIndex(([s, t]) => draftKey(s, t) === draftKey(section, term)) === i);
-    const germanMissing = newGerman.find(([section, term]) => !(germanDrafts[draftKey(section, term)] || '').trim());
     if (!form.archived && !payload.instructionsDe) {
       setError('Please enter the German instructions.');
       return;
     }
-    if (!form.archived && germanMissing) {
-      setError(`Please enter a German name for "${germanMissing[1]}".`);
-      return;
-    }
+    // Leer gelassen = deutscher Name ist der englische (z. B. "Gin", "Highball")
     const germanAdditions = {};
     newGerman.forEach(([section, term]) => {
-      const de = (germanDrafts[draftKey(section, term)] || '').trim();
-      if (de) germanAdditions[section] = { ...germanAdditions[section], [term]: de };
+      const de = (germanDrafts[draftKey(section, term)] || '').trim() || term;
+      germanAdditions[section] = { ...germanAdditions[section], [term]: de };
     });
 
     const isUpdate = editingId !== null;

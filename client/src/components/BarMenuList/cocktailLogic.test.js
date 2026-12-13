@@ -3,7 +3,7 @@ import ingredients from '../../data/ingredients.json';
 import {
   STRENGTH_OPTIONS, FLAVOR_PROFILES, SPIRIT_OPTIONS, LENGTH_OPTIONS,
   getCandidates, getStrengthLevel, suggestFlavors, getFilterLabel, getSpirits, FLAVOR_TAGS, evaluate, recommend, getNearMisses,
-  getAbv, getIngredient, STRENGTH_TARGET, findIngredient, getActiveRecipes, isFiller
+  getAbv, getIngredient, STRENGTH_TARGET, isNonAlcoholic, findIngredient, getActiveRecipes, isFiller
 } from './cocktailLogic';
 
 const byTitle = (title) => recipes.find(r => r.title === title);
@@ -33,8 +33,9 @@ test('every ingredient of an active recipe has an entry', () => {
 });
 
 test('New badge: at most 3 active, lost for good once 3 newer active ones exist', () => {
-  const activeNew = getActiveRecipes(recipes).filter(r => r.new).map(r => r.id);
-  recipes.filter(r => r.new).forEach(r => expect(activeNew.filter(id => id > r.id).length, r.title).toBeLessThan(3));
+  // Alkoholfreie Drinks zählen nicht mit (sie bekommen nie ein Badge)
+  const activeNew = getActiveRecipes(recipes).filter(r => r.new && !isNonAlcoholic(r)).map(r => r.id);
+  recipes.filter(r => r.new && !isNonAlcoholic(r)).forEach(r => expect(activeNew.filter(id => id > r.id).length, r.title).toBeLessThan(3));
 });
 
 test('archived recipes are filtered out', () => {
@@ -98,12 +99,12 @@ test('near misses miss exactly one criterion and carry a reason', () => {
 });
 
 test('archived recipes never appear in guide results', () => {
-  // Tom Collins ist der leichteste Drink und stünde sonst ganz oben
-  const list = recipes.map(r => (r.title === 'Tom Collins' ? { ...r, archived: true } : r));
+  // Der leichteste Drink stünde sonst ganz oben
   const answers = { strength: 'light', flavors: [], spirits: [] };
-  expect(titles(recommend(recipes, answers))).toContain('Tom Collins');
-  expect(titles(getCandidates(list, answers))).not.toContain('Tom Collins');
-  expect(titles(getNearMisses(list, { ...answers, strength: 'balanced' }, 50).map(n => n.recipe))).not.toContain('Tom Collins');
+  const top = recommend(recipes, answers)[0].title;
+  const list = recipes.map(r => (r.title === top ? { ...r, archived: true } : r));
+  expect(titles(getCandidates(list, answers))).not.toContain(top);
+  expect(titles(getNearMisses(list, { ...answers, strength: 'balanced' }, 50).map(n => n.recipe))).not.toContain(top);
 });
 
 test('every answer combination is consistent', () => {
@@ -176,4 +177,22 @@ test('getFilterLabel collapses whiskey, gin and rum variants', () => {
   expect(getFilterLabel('thyme-infused gin')).toBe('gin');
   expect(getFilterLabel('dark rum')).toBe('rum');
   expect(getFilterLabel('sloe gin')).toBe('sloe gin');
+});
+
+test('alcohol-free drinks get their own level and never get alcohol as alternative', () => {
+  const virgin = { id: 900, title: 'Virgin', glassware: 'Highball glass', flavors: ['sour'],
+    ingredients: [{ amount: 1, unit: 'oz', ingredient: 'lime juice' }, { amount: 4, unit: 'oz', ingredient: 'soda water' },
+      { amount: 3, unit: 'dashes', ingredient: 'orange bitters' }] };
+  expect(getAbv(virgin)).toBeGreaterThan(0.5);               // Bitters-Dashes zählen trotzdem nicht
+  expect(isNonAlcoholic(virgin)).toBe(true);
+  expect(getStrengthLevel(virgin)).toBe('nonalc');
+  expect(isNonAlcoholic(byTitle('Tom Collins'))).toBe(false);
+  const answers = { strength: 'nonalc', flavors: ['bitter'], spirits: [] };
+  const list = [...recipes, virgin];
+  const picks = recommend(list, { strength: 'nonalc' }, 50);
+  expect(titles(picks)).toContain('Virgin');
+  picks.forEach(r => expect(isNonAlcoholic(r)).toBe(true));
+  const near = getNearMisses(list, answers, 50).map(n => n.recipe);
+  expect(titles(near)).toContain('Virgin');
+  near.forEach(r => expect(isNonAlcoholic(r)).toBe(true));
 });

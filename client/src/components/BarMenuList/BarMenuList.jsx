@@ -4,8 +4,9 @@ import BarMenuItem from '../BarMenuItem/BarMenuItem';
 import RecipesData from '../../data/cocktail-recipes.json';
 import BarMenuListItemDetail from '../BarMenuListItemDetail/BarMenuListItemDetail';
 import '../GinList/GinList.scss';
+import Switch from 'react-switch';
 import CocktailGuide from '../CocktailGuide/CocktailGuide';
-import { OTHER_GROUP, getIngredientGroup, getFilterLabel, getActiveRecipes, isFiller } from './cocktailLogic';
+import { OTHER_GROUP, getIngredientGroup, getFilterLabel, getActiveRecipes, isFiller, isNonAlcoholic } from './cocktailLogic';
 import { MenuLanguageContext } from '../../menuLanguage/MenuLanguageContext';
 import { uiText } from '../../menuLanguage/uiText';
 import { displayTerm, sortByDisplayName } from '../../menuLanguage/displayRecipe';
@@ -16,6 +17,7 @@ class BarMenuList extends React.Component {
   state = {
     selectedRecipe: null,
     selectedIngredients: new Set(),
+    nonAlcoholicOnly: false,
     guideOpen: false,
     activeFilter: window.innerWidth > 1260
   };
@@ -127,9 +129,10 @@ class BarMenuList extends React.Component {
       if (a.title > b.title) return 1;
       return 0;
     });
-    const { selectedRecipe, overlayVisible, selectedIngredients, activeFilter, guideOpen } = this.state;
+    const { selectedRecipe, overlayVisible, selectedIngredients, activeFilter, guideOpen, nonAlcoholicOnly } = this.state;
     const ingredientGroups = this.groupIngredients(this.extractUniqueIngredients(data));
-    const filteredData = this.filterRecipesByIngredients(data, selectedIngredients);
+    const filteredData = this.filterRecipesByIngredients(data, selectedIngredients)
+      .filter(recipe => !nonAlcoholicOnly || isNonAlcoholic(recipe));
     const { menuLanguage } = this.context;
     const text = uiText(menuLanguage);
 
@@ -148,6 +151,21 @@ class BarMenuList extends React.Component {
               </div>
             </div>
             <div className="filters">
+              <div className='toggleSwitch'>
+                <span>{text.nonAlcoholic}:</span>
+                <Switch onChange={() => this.setState(prevState => ({ nonAlcoholicOnly: !prevState.nonAlcoholicOnly }))}
+                  checked={nonAlcoholicOnly}
+                  width={50}
+                  height={22}
+                  borderRadius={11}
+                  onColor='#f5f5f5'
+                  offColor='#313131'
+                  onHandleColor='#303030'
+                  offHandleColor='#8e8e8e'
+                  uncheckedIcon={false}
+                  checkedIcon={false}
+                  className="showTipsSwitch" />
+              </div>
               {ingredientGroups.map(group => (
                 <div key={group.name}>
                   <span>{text.groups[group.name]}:</span>
@@ -173,7 +191,7 @@ class BarMenuList extends React.Component {
               key={index}
               id={recipe.id}
               title={recipe.title}
-              isNew={recipe.new}
+              isNew={recipe.new && !isNonAlcoholic(recipe)}
               ingredients={recipe.ingredients} 
               onClick={() => this.handleItemClick(recipe)}
             />

@@ -81,7 +81,13 @@ export const getAbv = (recipe) => {
   return total ? alcohol / total : 0;
 };
 
+// Alkoholfrei = keine alkoholische Zutat, Dashes und Drops (Bitters) zählen nicht (Entscheidung des Betreibers)
+const NEGLIGIBLE_UNITS = ['dashes', 'drops'];
+export const isNonAlcoholic = (recipe) => !(recipe.ingredients || [])
+  .some(i => !NEGLIGIBLE_UNITS.includes(i.unit) && getIngredient(i.ingredient).abv > 0);
+
 export const STRENGTH_OPTIONS = [
+  { id: 'nonalc', label: 'Alcohol-free', hint: 'No alcohol at all' },
   { id: 'light', label: 'Light', hint: 'Easy-going, less booze' },
   { id: 'balanced', label: 'Balanced', hint: 'Noticeable, but well rounded' },
   { id: 'strong', label: 'Spirit-forward', hint: 'Strong, mostly booze' },
@@ -91,6 +97,7 @@ export const STRENGTH_LEVELS = { light: 18, balanced: 26 };
 const LEVEL_ORDER = STRENGTH_OPTIONS.map(o => o.id);
 
 export const getStrengthLevel = (recipe) => {
+  if (isNonAlcoholic(recipe)) return 'nonalc';
   const abv = getAbv(recipe);
   if (abv < STRENGTH_LEVELS.light) return 'light';
   if (abv < STRENGTH_LEVELS.balanced) return 'balanced';
@@ -145,7 +152,8 @@ export const evaluate = (recipe, answers) => {
 // Ranking nach Priorität des Betreibers: erst Stärke, dann Geschmack.
 // Stärke = Abstand zum Ziel-ABV der gewählten Stufe: Light leichtester zuerst, Spirit-forward stärkster zuerst.
 export const STRENGTH_TARGET = { light: 0, balanced: 22, strong: 100 };
-const abvDistance = (recipe, strength) => (strength ? Math.abs(getAbv(recipe) - STRENGTH_TARGET[strength]) : 0);
+// nonalc hat kein Ziel: alle Kandidaten liegen bei 0 %
+const abvDistance = (recipe, strength) => (STRENGTH_TARGET[strength] !== undefined ? Math.abs(getAbv(recipe) - STRENGTH_TARGET[strength]) : 0);
 const flavorScore = (recipe, flavors = []) => flavors.filter(f => (recipe.flavors || []).includes(f)).length;
 // Stabil sortiert: Gleichstand behält die Eingabereihenfolge (der Guide mischt vorher)
 const rank = (recipes, answers, firstKey = () => 0) => recipes
@@ -170,20 +178,22 @@ const NEAR_MISS_REASON = {
 // Lockerungs-Reihenfolge = umgekehrte Priorität: erst gleiche Spirituose + Stärke mit geteiltem Geschmack (nur Länge anders),
 // dann gleiche Spirituose + Stärke mit anderem Geschmack, dann andere Spirituose, zuletzt Stärke (max. 1 Stufe)
 const RELAX_ORDER = ['length', 'flavor', 'spirits', 'strength'];
-const failedCriterion = (e) => {
+// Wer alkoholfrei will, bekommt nie einen Drink mit Alkohol als Alternative
+const failedCriterion = (e, answers) => {
   const failed = RELAX_ORDER.filter(key => !e[key].ok);
+  if (answers.strength === 'nonalc' && !e.strength.ok) return null;
   return failed.length === 1 && Math.abs(e.strength.diff) <= 1 ? failed[0] : null;
 };
 
 // Fast-Treffer: genau ein Kriterium passt nicht
 export const getNearMisses = (recipes, answers, count = 3) => {
-  const misses = getActiveRecipes(recipes).filter(r => failedCriterion(evaluate(r, answers)));
-  const relaxIndex = (r) => RELAX_ORDER.indexOf(failedCriterion(evaluate(r, answers)));
+  const misses = getActiveRecipes(recipes).filter(r => failedCriterion(evaluate(r, answers), answers));
+  const relaxIndex = (r) => RELAX_ORDER.indexOf(failedCriterion(evaluate(r, answers), answers));
   return rank(misses, answers, relaxIndex)
     .slice(0, count)
     .map(recipe => {
       const e = evaluate(recipe, answers);
-      const criterion = failedCriterion(e);
+      const criterion = failedCriterion(e, answers);
       // criterion + evaluation erlauben der Anzeige, die Begründung in der Menüsprache zu bauen
       return { recipe, reason: NEAR_MISS_REASON[criterion](e, recipe), criterion, evaluation: e };
     });
