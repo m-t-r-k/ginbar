@@ -6,9 +6,15 @@ Spec: `../spec.md`
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Cards are draggable; columns are drop targets with a visible highlight
-- [ ] A drop triggers the same status change as the matching button, with the same expected-status check
-- [ ] Disallowed drops are refused visibly without calling the server
-- [ ] Verified by hand on a laptop (mouse) and a tablet (touch)
+- [x] Cards are draggable; columns are drop targets with a visible highlight
+- [x] A drop triggers the same status change as the matching button, with the same expected-status check
+- [x] Disallowed drops are refused visibly without calling the server
+- [x] Verified in headless Chrome with dispatched drag events (allowed drops move, refused drops do not reach the server)
+- [ ] Operator: try a real mouse drag on the laptop and a touch drag on the tablet (touch drag and drop depends on the browser; the buttons always work)
+
+## Comments
+
+- While dragging, allowed columns get a green dashed outline, refused ones are dimmed.
+- `canMove` in the board logic mirrors the server rules and is tested.

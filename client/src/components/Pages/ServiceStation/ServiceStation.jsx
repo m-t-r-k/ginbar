@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import './ServiceStation.scss';
 import { checkPin, deleteOrders, fetchBarState, fetchOrders, moveOrder, setBarOpen, storedPin, storePin } from "../../../ordering/client";
-import { boardColumns, canStart, timeLabel } from "../../../ordering/board";
+import { boardColumns, canMove, canStart, timeLabel } from "../../../ordering/board";
 import { serviceText } from "../../../ordering/serviceText";
 import RecipesData from "../../../data/cocktail-recipes.json";
 import WipRecipes from "./WipRecipes";
@@ -49,8 +49,8 @@ const PinGate = ({ text, onUnlock }) => {
   );
 };
 
-const OrderCard = ({ order, text, actions, onDelete }) => (
-  <li className="orderCard">
+const OrderCard = ({ order, text, actions, onDelete, onDragStart, onDragEnd }) => (
+  <li className="orderCard" draggable onDragStart={onDragStart} onDragEnd={onDragEnd}>
     <div className="orderMeta">
       <span className="orderTag">{order.tag}</span>
       <span className="orderTime">{timeLabel(order.createdAt)}</span>
@@ -79,6 +79,7 @@ const ServiceStation = () => {
   const [barOpen, setBarOpenState] = useState(null);
   const [error, setError] = useState('');
   const [orders, setOrders] = useState([]);
+  const [dragging, setDragging] = useState(null);
 
   const lock = useCallback(() => { storePin(''); setPin(''); setUnlocked(false); }, []);
 
@@ -176,7 +177,18 @@ const ServiceStation = () => {
       {error && <p className="error" role="alert">{error}</p>}
       <div className="board">
         {['pending', 'wip', 'done'].map(status => (
-          <div key={status} className={`column ${status}`}>
+          <div
+            key={status}
+            className={`column ${status}${dragging ? (canMove(dragging, status, orders) ? ' dropTarget' : ' noDrop') : ''}`}
+            // Drag and drop does exactly what the buttons do; refused drops never reach the server
+            onDragOver={event => { if (dragging && canMove(dragging, status, orders)) event.preventDefault(); }}
+            onDrop={event => {
+              event.preventDefault();
+              const order = dragging;
+              setDragging(null);
+              if (order && canMove(order, status, orders)) move(order, status);
+            }}
+          >
             <div className="columnHeader">
               <h2>{text.columns[status]} <span className="count">{columns[status].length}</span></h2>
               {columns[status].length > 0 && (
@@ -187,6 +199,8 @@ const ServiceStation = () => {
             <ul className="orderList">
               {columns[status].map(order => (
                 <OrderCard key={order.id} order={order} text={text} actions={actionsFor[status](order)}
+                  onDragStart={event => { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', order.id); setDragging(order); }}
+                  onDragEnd={() => setDragging(null)}
                   onDelete={() => remove({ id: order.id }, text.confirmDeleteOrder)} />
               ))}
             </ul>

@@ -213,4 +213,10 @@
 
     &:hover { color: #B00020; }
   }
+
+  .orderCard[draggable] { cursor: grab; }
+
+  .column { transition: outline-color 0.1s, opacity 0.1s; outline: 2px dashed transparent; outline-offset: -2px; }
+  .column.dropTarget { outline-color: #2E7D32; }
+  .column.noDrop { opacity: 0.5; }
 }

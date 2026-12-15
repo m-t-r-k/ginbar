@@ -11,6 +11,11 @@ export const boardColumns = (orders) => ({
 // At most one order in WIP
 export const canStart = (orders) => !orders.some(o => o.status === 'wip');
 
+// Same moves the server allows (api.js); used to refuse a drag and drop before calling it
+const ALLOWED_MOVES = new Set(['pending>wip', 'wip>done', 'wip>pending', 'done>wip']);
+export const canMove = (order, to, orders) =>
+  ALLOWED_MOVES.has(`${order.status}>${to}`) && (to !== 'wip' || canStart(orders));
+
 const pad = (n) => String(n).padStart(2, '0');
 
 // "20:14 · +6 min": local time of the order and the time since (no words, so no translation)

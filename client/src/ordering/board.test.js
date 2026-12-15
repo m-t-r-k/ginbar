@@ -1,4 +1,4 @@
-import { boardColumns, canStart, timeLabel } from './board';
+import { boardColumns, canMove, canStart, timeLabel } from './board';
 
 const at = (h, m) => new Date(2026, 11, 15, h, m).toISOString();
 const order = (id, status, createdAt) => ({ id, status, createdAt, items: [] });
@@ -32,5 +32,28 @@ describe('time label', () => {
     expect(timeLabel(at(20, 14), now)).toBe('20:14 · +6 min');
     expect(timeLabel(at(20, 20), now)).toBe('20:20 · +0 min');
     expect(timeLabel(at(18, 5), now)).toBe('18:05 · +2 h 15 min');
+  });
+});
+
+describe('drop rules (same as the buttons)', () => {
+  const pending = order('p', 'pending', at(20, 0));
+  const wip = order('w', 'wip', at(20, 5));
+  const done = order('d', 'done', at(19, 0));
+
+  it('allows the button moves while WIP is free', () => {
+    const board = [pending, done];
+    expect(canMove(pending, 'wip', board)).toBe(true);
+    expect(canMove(done, 'wip', board)).toBe(true);
+    expect(canMove(wip, 'done', [wip])).toBe(true);
+    expect(canMove(wip, 'pending', [wip])).toBe(true);
+  });
+
+  it('refuses moves into a taken WIP, skipped steps and drops on the own column', () => {
+    const board = [pending, wip, done];
+    expect(canMove(pending, 'wip', board)).toBe(false);
+    expect(canMove(done, 'wip', board)).toBe(false);
+    expect(canMove(pending, 'done', board)).toBe(false);
+    expect(canMove(done, 'pending', board)).toBe(false);
+    expect(canMove(pending, 'pending', board)).toBe(false);
   });
 });
