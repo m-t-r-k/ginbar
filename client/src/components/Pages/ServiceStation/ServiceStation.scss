@@ -282,8 +282,6 @@ $ss-danger: #E57373;
   .orderTag { @include label_text(white); margin-left: auto; text-align: right; } // name/table on the right
   .orderDrinks { list-style: none; padding: 0; margin: 0; @include larg_ul_text(white); }
 
-  // In WIP the drinks are shown in full below, so the card lists them smaller
-  .wip .orderDrinks { @include simple_text(white); }
 
   // Touch-sized, all buttons of a card equally wide
   .orderActions {
@@ -363,6 +361,7 @@ $ss-danger: #E57373;
     > li.open > button {
       @include primary_headline;
       font-weight: 300;
+      line-height: 1.1;
       color: white;
       padding: 0;
       cursor: default;
@@ -383,9 +382,9 @@ $ss-danger: #E57373;
   .recipeBody {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 40px;
+    gap: 24px 40px;
     align-items: start;
-    margin-top: 40px;
+    margin-top: 24px;
 
     // Same 100px line as under the recipe name on the Bar Menu
     .seperator { grid-column: 1 / -1; width: 100px; height: 1px; margin: 0; background: $ss-muted; }
@@ -393,7 +392,7 @@ $ss-danger: #E57373;
   // Too narrow side by side (tablet): instructions below; headline as on small screens in the detail view
   @container (max-width: 520px) {
     .recipeBody { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
-    .wipRecipes > li.open > button { font-size: 50px; line-height: 60px; }
+    .wipRecipes > li.open > button { font-size: 50px; }
   }
 
   // One grid for all lines, so the amount column is as wide as the longest amount ("3 dashes")
@@ -405,7 +404,7 @@ $ss-danger: #E57373;
     grid-template-columns: auto auto;
     justify-content: start;
     column-gap: 12px;
-    row-gap: 12px;
+    row-gap: 4px;
 
     li {
       display: contents;

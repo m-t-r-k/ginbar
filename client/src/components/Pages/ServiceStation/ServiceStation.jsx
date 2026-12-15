@@ -21,11 +21,14 @@ const OrderCard = ({ order, text, actions, onDelete, onDragStart, onDragEnd }) =
       ))}</span>
       {order.tag && <span className="orderTag"><span className="tagFor">{text.tagFor}</span> {order.tag}</span>}
     </div>
-    <ul className="orderDrinks">
-      {order.items.map(item => (
-        <li key={item.recipeId}><span className="quantity">{item.quantity}×</span> {recipeById(item.recipeId)?.title ?? text.unknownRecipe(item.recipeId)}</li>
-      ))}
-    </ul>
+    {/* In Mixing the drinks are listed below the card with their recipes, so the card leaves them out */}
+    {order.status !== 'wip' && (
+      <ul className="orderDrinks">
+        {order.items.map(item => (
+          <li key={item.recipeId}><span className="quantity">{item.quantity}×</span> {recipeById(item.recipeId)?.title ?? text.unknownRecipe(item.recipeId)}</li>
+        ))}
+      </ul>
+    )}
     <div className="orderActions">
       <button type="button" className="cancelOrder" title={text.deleteOrder} onClick={onDelete}>{text.cancelOrder}</button>
       {actions.map(action => (
