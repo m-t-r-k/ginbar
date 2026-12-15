@@ -276,7 +276,7 @@ $ss-danger: #E57373;
       background: none;
       text-align: left;
       @include secondary_headline;
-      color: $ss-muted;
+      color: $ss-text;
       font-size: 26px;
       line-height: 1.2;
       cursor: pointer;
@@ -304,13 +304,14 @@ $ss-danger: #E57373;
   // Too narrow side by side (tablet): instructions below
   @container (max-width: 520px) {
     .recipeBody { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .recipeBody .recipeInstructions { padding-top: 0; }
   }
 
   // One grid for all lines, so the amount column is as wide as the longest amount ("3 dashes")
   .recipeLines {
     list-style: none;
-    padding: 0;
-    margin: 0 0 16px;
+    padding: 16px 0; // breathing room above and below the ingredients
+    margin: 0 0 8px;
     display: grid;
     grid-template-columns: auto auto;
     justify-content: start;
@@ -326,10 +327,11 @@ $ss-danger: #E57373;
       color: $ss-text;
     }
 
-    .amount { font-weight: 600; text-align: right; white-space: nowrap; }
+    .amount { font-weight: 600; white-space: nowrap; } // left-aligned like the recipe detail view
   }
 
   .recipeInstructions {
+    padding-top: 16px; // starts level with the first ingredient
     font-family: 'Raleway_Light';
     font-weight: 300;
     font-size: 20px;
