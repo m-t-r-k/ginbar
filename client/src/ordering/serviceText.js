@@ -22,6 +22,13 @@ export const SERVICE_TEXT = {
     unknownRecipe: (id) => `Unknown recipe #${id}`,
     nothingInWip: 'Nothing in WIP. Start an order from Pending.',
     glass: 'Glass',
+    deleteOrder: 'Delete order',
+    clearColumn: 'Clear',
+    deleteAll: 'Delete all orders',
+    confirmDeleteOrder: 'Really delete this order?',
+    confirmClearColumn: (column) => `Really delete all orders in ${column}?`,
+    confirmDeleteAll: 'Really delete ALL orders?',
+    deleteFailed: 'Could not delete.',
   },
   de: {
     title: 'Service Station',
@@ -45,6 +52,13 @@ export const SERVICE_TEXT = {
     unknownRecipe: (id) => `Unbekanntes Rezept #${id}`,
     nothingInWip: 'Nichts in WIP. Starte eine Bestellung aus Pending.',
     glass: 'Glas',
+    deleteOrder: 'Bestellung löschen',
+    clearColumn: 'Leeren',
+    deleteAll: 'Alle Bestellungen löschen',
+    confirmDeleteOrder: 'Diese Bestellung wirklich löschen?',
+    confirmClearColumn: (column) => `Wirklich alle Bestellungen in ${column} löschen?`,
+    confirmDeleteAll: 'Wirklich ALLE Bestellungen löschen?',
+    deleteFailed: 'Löschen hat nicht geklappt.',
   },
 };
 

@@ -208,3 +208,58 @@ describe('moving an order on the board', () => {
     expect(await statusOf(id)).toBe('pending');
   });
 });
+
+describe('deleting orders', () => {
+  // One order per status: pending, wip, done, plus a second pending one
+  const setupBoard = async () => {
+    const ctx = setup();
+    await ctx.openBar();
+    const place = async () => (await (await ctx.order({ items: [{ recipeId: ACTIVE_ID, quantity: 1 }] })).json()).id;
+    const [pending, wip, done, pending2] = [await place(), await place(), await place(), await place()];
+    const move = (id, from, to) => ctx.call('PATCH', `/api/orders/${id}`, { body: { from, to }, pin: PIN });
+    await move(done, 'pending', 'wip');
+    await move(done, 'wip', 'done');
+    await move(wip, 'pending', 'wip');
+    const remaining = async () => (await ctx.allOrders()).map(o => o.id).sort();
+    return { ...ctx, ids: { pending, wip, done, pending2 }, remaining };
+  };
+
+  it('deletes a single order', async () => {
+    const { call, ids, remaining } = await setupBoard();
+    expect((await call('DELETE', `/api/orders/${ids.wip}`, { pin: PIN })).status).toBe(204);
+    expect(await remaining()).toEqual([ids.pending, ids.done, ids.pending2].sort());
+  });
+
+  it('deletes all orders of one status', async () => {
+    const { call, ids, remaining } = await setupBoard();
+    expect((await call('DELETE', '/api/orders?status=pending', { pin: PIN })).status).toBe(204);
+    expect(await remaining()).toEqual([ids.wip, ids.done].sort());
+  });
+
+  it('deletes all orders', async () => {
+    const { call, remaining } = await setupBoard();
+    expect((await call('DELETE', '/api/orders', { pin: PIN })).status).toBe(204);
+    expect(await remaining()).toEqual([]);
+  });
+
+  it('frees WIP when the WIP order is deleted', async () => {
+    const { call, ids } = await setupBoard();
+    await call('DELETE', `/api/orders/${ids.wip}`, { pin: PIN });
+    const res = await call('PATCH', `/api/orders/${ids.pending}`, { body: { from: 'pending', to: 'wip' }, pin: PIN });
+    expect(res.status).toBe(200);
+  });
+
+  it('rejects an unknown status', async () => {
+    const { call, remaining } = await setupBoard();
+    expect((await call('DELETE', '/api/orders?status=served', { pin: PIN })).status).toBe(400);
+    expect(await remaining()).toHaveLength(4);
+  });
+
+  it('requires the PIN for every delete', async () => {
+    const { call, ids, remaining } = await setupBoard();
+    expect((await call('DELETE', `/api/orders/${ids.wip}`)).status).toBe(401);
+    expect((await call('DELETE', '/api/orders?status=done')).status).toBe(401);
+    expect((await call('DELETE', '/api/orders', { pin: '0000' })).status).toBe(401);
+    expect(await remaining()).toHaveLength(4);
+  });
+});

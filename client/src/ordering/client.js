@@ -62,3 +62,11 @@ export const moveOrder = async (id, from, to, pin) => {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 };
+
+// Deletes one order (id), all orders of a status ({ status }), or all orders ({})
+export const deleteOrders = async ({ id, status } = {}, pin) => {
+  const path = id ? `/api/orders/${encodeURIComponent(id)}` : status ? `/api/orders?status=${status}` : '/api/orders';
+  const res = await request('DELETE', path, { pin });
+  if (res.status === 401) throw new Error('unauthorized');
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+};

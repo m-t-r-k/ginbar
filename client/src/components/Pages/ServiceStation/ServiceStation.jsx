@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import './ServiceStation.scss';
-import { checkPin, fetchBarState, fetchOrders, moveOrder, setBarOpen, storedPin, storePin } from "../../../ordering/client";
+import { checkPin, deleteOrders, fetchBarState, fetchOrders, moveOrder, setBarOpen, storedPin, storePin } from "../../../ordering/client";
 import { boardColumns, canStart, timeLabel } from "../../../ordering/board";
 import { serviceText } from "../../../ordering/serviceText";
 import RecipesData from "../../../data/cocktail-recipes.json";
@@ -49,11 +49,12 @@ const PinGate = ({ text, onUnlock }) => {
   );
 };
 
-const OrderCard = ({ order, text, actions }) => (
+const OrderCard = ({ order, text, actions, onDelete }) => (
   <li className="orderCard">
     <div className="orderMeta">
       <span className="orderTag">{order.tag}</span>
       <span className="orderTime">{timeLabel(order.createdAt)}</span>
+      <button type="button" className="deleteOrder" aria-label={text.deleteOrder} title={text.deleteOrder} onClick={onDelete}>×</button>
     </div>
     <ul className="orderDrinks">
       {order.items.map(item => (
@@ -128,6 +129,19 @@ const ServiceStation = () => {
     return refresh();
   };
 
+  // Every delete asks first (native confirm dialog)
+  const remove = async (target, question) => {
+    if (!window.confirm(question)) return;
+    setError('');
+    try {
+      await deleteOrders(target, pin);
+    } catch (e) {
+      if (e.message === 'unauthorized') return lock();
+      setError(text.deleteFailed);
+    }
+    return refresh();
+  };
+
   if (!unlocked) {
     return (
       <section id="service_station">
@@ -156,15 +170,24 @@ const ServiceStation = () => {
           <input type="checkbox" checked={barOpen === true} disabled={barOpen === null} onChange={toggleBar} />
           <span>{barOpen ? text.barOpen : text.barClosed}</span>
         </label>
+        <button type="button" className="deleteAll" disabled={orders.length === 0}
+          onClick={() => remove({}, text.confirmDeleteAll)}>{text.deleteAll}</button>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="board">
         {['pending', 'wip', 'done'].map(status => (
           <div key={status} className={`column ${status}`}>
-            <h2>{text.columns[status]} <span className="count">{columns[status].length}</span></h2>
+            <div className="columnHeader">
+              <h2>{text.columns[status]} <span className="count">{columns[status].length}</span></h2>
+              {columns[status].length > 0 && (
+                <button type="button" className="clearColumn"
+                  onClick={() => remove({ status }, text.confirmClearColumn(text.columns[status]))}>{text.clearColumn}</button>
+              )}
+            </div>
             <ul className="orderList">
               {columns[status].map(order => (
-                <OrderCard key={order.id} order={order} text={text} actions={actionsFor[status](order)} />
+                <OrderCard key={order.id} order={order} text={text} actions={actionsFor[status](order)}
+                  onDelete={() => remove({ id: order.id }, text.confirmDeleteOrder)} />
               ))}
             </ul>
             {status === 'wip' && (columns.wip[0]

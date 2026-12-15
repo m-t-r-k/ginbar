@@ -67,6 +67,16 @@ const moveOrder = async (store, id, body) => {
   return json(moved);
 };
 
+const STATUSES = new Set(['pending', 'wip', 'done']);
+
+// Deletes every order, or only those with the given status
+const deleteOrders = async (store, status) => {
+  if (status !== null && !STATUSES.has(status)) return json({ error: 'invalid' }, 400);
+  const doomed = (await readAllOrders(store)).filter(order => status === null || order.status === status);
+  await Promise.all(doomed.map(order => store.delete(ORDER_PREFIX + order.id)));
+  return empty(204);
+};
+
 const isBarOpen = async (store) => (await store.get(BAR_KEY))?.open === true;
 
 const readAllOrders = async (store) => {
@@ -75,7 +85,7 @@ const readAllOrders = async (store) => {
 };
 
 export const handleRequest = async (request, { store, pin }) => {
-  const { pathname } = new URL(request.url);
+  const { pathname, searchParams } = new URL(request.url);
   const route = `${request.method} ${pathname.replace(/\/+$/, '')}`;
   const barkeeper = isBarkeeper(request, pin);
   const orderId = pathname.match(/^\/api\/orders\/([^/]+)\/?$/)?.[1];
@@ -83,6 +93,10 @@ export const handleRequest = async (request, { store, pin }) => {
   if (orderId) {
     if (!barkeeper) return empty(401);
     if (request.method === 'PATCH') return moveOrder(store, orderId, await readBody(request));
+    if (request.method === 'DELETE') {
+      await store.delete(ORDER_PREFIX + orderId);
+      return empty(204);
+    }
     return empty(404);
   }
 
@@ -110,6 +124,10 @@ export const handleRequest = async (request, { store, pin }) => {
     case 'GET /api/orders':
       if (!barkeeper) return empty(401);
       return json(await readAllOrders(store));
+
+    case 'DELETE /api/orders':
+      if (!barkeeper) return empty(401);
+      return deleteOrders(store, searchParams.get('status'));
 
     case 'GET /api/barkeeper':
       return empty(barkeeper ? 204 : 401);
