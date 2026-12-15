@@ -5,6 +5,7 @@
 $ss-bg: #141414;
 $ss-column: #1c1c1c;
 $ss-card: #262626;
+$ss-active: #333333; // the drink being mixed: the brightest surface on the page
 $ss-line: #3a3a3a;
 $ss-text: $light-grey;
 $ss-muted: #8c8c8c;
@@ -201,6 +202,27 @@ $ss-danger: #E57373;
   }
 
   .wip .orderCard { border-left-color: $ss-wip; }
+
+  // In WIP the card is only the header of the order: its drinks are shown in full below
+  .wip .orderCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    padding: 8px 12px;
+
+    .orderMeta { grid-column: 1 / -1; margin-bottom: 4px; }
+
+    .orderDrinks {
+      @include simple_text($ss-muted);
+
+      li { display: inline; }
+      li + li::before { content: ', '; }
+    }
+
+    .orderActions { margin-top: 0; }
+    .orderActions button { padding: 6px 12px; }
+  }
   .done .orderCard { border-left-color: $ss-done; opacity: 0.6; }
 
   .orderMeta {
@@ -266,7 +288,14 @@ $ss-danger: #E57373;
       cursor: pointer;
     }
 
-    > li.open > button { color: $ss-text; cursor: default; }
+    > li.open {
+      background: $ss-active;
+      border-top-color: transparent;
+      padding: 0 16px;
+      margin: 4px 0;
+    }
+    > li.open + li { border-top-color: transparent; }
+    > li.open > button { color: white; cursor: default; }
   }
 
   .recipeBody { padding: 0 4px 20px; }
@@ -287,7 +316,7 @@ $ss-danger: #E57373;
       color: $ss-text;
     }
 
-    .amount { font-family: 'Raleway_Bold'; text-align: right; color: $ss-wip; }
+    .amount { font-family: 'Raleway_Bold'; text-align: right; }
   }
 
   .recipeGlass {
