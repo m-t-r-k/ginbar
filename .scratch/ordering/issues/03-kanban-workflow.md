@@ -25,3 +25,4 @@ Spec: `../spec.md`
 - Done → Back is also disabled while WIP is taken (it would move into WIP).
 - Barkeeper texts already live in `serviceText` (EN + DE); ticket 08 adds the switch.
 - Review fix: moves and the single-WIP rule now use conditional Blobs writes plus a WIP lock. Verified with unit tests and sequentially against local Blobs (netlify dev). The local emulator is not atomic (10-round race: 7/10 and 6/10), so the concurrent case is still open: run the race script against a deploy preview.
+- Verified on the deploy preview (hosted Blobs), 2026-12-15: two orders started at once give exactly one WIP 10/10; the same click twice gives first-wins 10/10.
