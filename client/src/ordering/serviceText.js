@@ -20,6 +20,8 @@ export const SERVICE_TEXT = {
       failed: 'Could not move the order.',
     },
     unknownRecipe: (id) => `Unknown recipe #${id}`,
+    nothingInWip: 'Nothing in WIP. Start an order from Pending.',
+    glass: 'Glass',
   },
   de: {
     title: 'Service Station',
@@ -41,6 +43,8 @@ export const SERVICE_TEXT = {
       failed: 'Bestellung konnte nicht verschoben werden.',
     },
     unknownRecipe: (id) => `Unbekanntes Rezept #${id}`,
+    nothingInWip: 'Nichts in WIP. Starte eine Bestellung aus Pending.',
+    glass: 'Glas',
   },
 };
 

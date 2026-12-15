@@ -4,10 +4,10 @@ import { useMenuLanguage } from '../../menuLanguage/MenuLanguageContext';
 import { displayRecipe } from '../../menuLanguage/displayRecipe';
 
 // Schlüsselwörter in GROSSBUCHSTABEN hervorheben (auch deutsche wie RÜHREN)
-const highlightKeyWord = (string = '') => {
+export const highlightKeyWord = (string = '') => {
   return string.split(' ').map((word, i) => {
     if (word === word.toUpperCase() && word.match(/[A-ZÄÖÜ]/)) {
-      return <span>{word} </span>;
+      return <span key={i}>{word} </span>;
     }
     return word + ' ';
   });

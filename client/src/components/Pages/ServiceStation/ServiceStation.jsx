@@ -4,6 +4,7 @@ import { checkPin, fetchBarState, fetchOrders, moveOrder, setBarOpen, storedPin,
 import { boardColumns, canStart, timeLabel } from "../../../ordering/board";
 import { serviceText } from "../../../ordering/serviceText";
 import RecipesData from "../../../data/cocktail-recipes.json";
+import WipRecipes from "./WipRecipes";
 
 // Barkeeper View (GLOSSARY): operator page on the live site, PIN-protected, not linked anywhere
 const POLL_MS = 4000;
@@ -166,6 +167,9 @@ const ServiceStation = () => {
                 <OrderCard key={order.id} order={order} text={text} actions={actionsFor[status](order)} />
               ))}
             </ul>
+            {status === 'wip' && (columns.wip[0]
+              ? <WipRecipes key={columns.wip[0].id} order={columns.wip[0]} language="en" text={text} />
+              : <p className="emptyWip">{text.nothingInWip}</p>)}
           </div>
         ))}
       </div>

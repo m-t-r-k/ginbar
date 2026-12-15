@@ -47,6 +47,9 @@ function Header(darkHeader) {
     setHeaderClasses(`${locationHome} ${mobileNavActive}`)
   }, [locationHome, mobileNavActive]);
 
+  // The Service Station is a full-screen work surface for the operator
+  if (location.pathname.startsWith('/service-station')) return null;
+
   return (
     <header className={headerClasses}>
       <div className="navWrap clearfix">

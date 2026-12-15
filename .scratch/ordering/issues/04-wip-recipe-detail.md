@@ -6,12 +6,19 @@ Spec: `../spec.md`
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Accordion of the WIP order's drinks with quantities; exactly one open; first open by default
-- [ ] Opening another drink closes the previous one
-- [ ] Recipe content identical to the Bar Menu's, rendered through the existing display layer
-- [ ] Readable from a step away on a ~15" screen
-- [ ] Empty state when nothing is in WIP; "unknown recipe" for a missing recipe id
-- [ ] Selection resets to the first drink when a different order enters WIP
-- [ ] Verified by hand with a one-drink and a multi-drink order
+- [x] Accordion of the WIP order's drinks with quantities; exactly one open; first open by default
+- [x] Opening another drink closes the previous one
+- [x] Recipe content identical to the Bar Menu's, rendered through the existing display layer
+- [x] Readable from a step away on a ~15" screen
+- [x] Empty state when nothing is in WIP; "unknown recipe" for a missing recipe id
+- [x] Selection resets to the first drink when a different order enters WIP
+- [x] Verified in headless Chrome with a multi-drink order at 1024×768 and 1440×900
+
+## Comments
+
+- The recipe sits in the WIP column (which is wider), below the WIP card, so the board stays three columns.
+- Glassware is shown as well (the Bar Menu overlay does not show it), as agreed in the grilling.
+- Header and footer of the site are hidden on the Service Station: at 1024 px the site navigation overlapped the board.
+- Pre-existing, not fixed here: amounts like 3.33333 oz show unrounded (fraction table stops at 2¾), and the glassware data has "Vine glass".

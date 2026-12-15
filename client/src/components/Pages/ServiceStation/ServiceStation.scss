@@ -2,7 +2,7 @@
 
 #service_station {
   min-height: 100vh;
-  padding: $header_height + 30px 40px $footer_height + 30px;
+  padding: 24px 32px;
   background: $light-grey;
 
   h1 { @include secondary_headline; }
@@ -50,7 +50,8 @@
   // Laid out for landscape laptops and tablets (~1024–1440 px); phones are out of scope
   .board {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    // WIP is wider: it also holds the full recipe of the drink being mixed
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
     gap: 20px;
     margin-top: 24px;
     align-items: start;
@@ -110,5 +111,67 @@
       &.primary { background: $dark-grey; color: $light-grey; border-color: $dark-grey; }
       &:disabled { opacity: 0.35; cursor: default; }
     }
+  }
+
+  .emptyWip { @include simple_text($medium-grey); margin-top: 24px; text-align: center; }
+
+  // Readable from a step away
+  .wipRecipes {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0 0;
+
+    > li { border-top: 1px solid $medium-grey; }
+
+    > li > button {
+      width: 100%;
+      padding: 14px 4px;
+      border: none;
+      background: none;
+      text-align: left;
+      @include secondary_headline;
+      font-size: 26px;
+      color: $medium-grey;
+      cursor: pointer;
+    }
+
+    > li.open > button { color: $dark-grey; cursor: default; }
+  }
+
+  .recipeBody { padding: 0 4px 20px; }
+
+  .recipeLines {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+
+    li {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 12px;
+      padding: 6px 0;
+      font-family: 'Raleway_Medium';
+      font-size: 22px;
+      line-height: 30px;
+      color: $dark-grey;
+    }
+
+    .amount { font-family: 'Raleway_Bold'; text-align: right; }
+  }
+
+  .recipeGlass {
+    @include larg_ul_text;
+    margin-bottom: 12px;
+
+    span { font-family: 'Raleway_Bold'; }
+  }
+
+  .recipeInstructions {
+    font-family: 'Raleway_Medium';
+    font-size: 20px;
+    line-height: 32px;
+    color: $dark-grey;
+
+    span { font-family: 'Raleway_Bold'; }
   }
 }
