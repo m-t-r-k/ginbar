@@ -344,3 +344,26 @@ it('merges the same recipe listed twice in one order', async () => {
   ] })).json();
   expect(placed.items).toEqual([{ recipeId: ACTIVE_ID, quantity: 20 }, { recipeId: OTHER_ACTIVE_ID, quantity: 1 }]);
 });
+
+describe('closing the bar', () => {
+  it('deletes every order that is not done; done orders stay as history', async () => {
+    const { call, openBar, order, allOrders } = setup();
+    await openBar();
+    const place = async () => (await (await order({ items: [{ recipeId: ACTIVE_ID, quantity: 1 }] })).json()).id;
+    const move = (id, from, to) => call('PATCH', `/api/orders/${id}`, { body: { from, to }, pin: PIN });
+    const [done, wip, pending] = [await place(), await place(), await place()];
+    await move(done, 'pending', 'wip');
+    await move(done, 'wip', 'done');
+    await move(wip, 'pending', 'wip');
+
+    await call('PUT', '/api/bar', { body: { open: false }, pin: PIN });
+
+    expect((await allOrders()).map(o => o.id)).toEqual([done]);
+    expect(pending).toBeDefined();
+
+    // The cleared WIP no longer blocks the next evening
+    await openBar();
+    const next = await place();
+    expect((await move(next, 'pending', 'wip')).status).toBe(200);
+  });
+});

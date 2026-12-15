@@ -95,9 +95,13 @@ const ServiceStation = () => {
 
   const toggleBar = async () => {
     setError('');
+    // Closing deletes every order that is not done (server side), so ask first when there are any
+    const unfinished = orders.filter(order => order.status !== 'done').length;
+    if (barOpen && unfinished > 0 && !window.confirm(text.confirmCloseBar(unfinished))) return;
     try {
       const { open } = await setBarOpen(!barOpen, pin);
       setBarOpenState(open);
+      if (!open) refresh();
     } catch (e) {
       if (e.message === 'unauthorized') lock();
       else setError(text.barToggleFailed);

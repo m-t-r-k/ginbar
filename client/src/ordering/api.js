@@ -120,6 +120,12 @@ export const handleRequest = async (request, { store, pin }) => {
       const body = await readBody(request);
       if (typeof body?.open !== 'boolean') return json({ error: 'invalid' }, 400);
       await store.set(BAR_KEY, { open: body.open });
+      // Closing the bar ends the evening: unfinished orders go, done ones stay as history.
+      // The WIP lock needs no reset, it is free once its order is gone.
+      if (!body.open) {
+        const unfinished = (await readAllOrders(store)).filter(order => order.status !== 'done');
+        await Promise.all(unfinished.map(order => store.delete(ORDER_PREFIX + order.id)));
+      }
       return json({ open: body.open });
     }
 

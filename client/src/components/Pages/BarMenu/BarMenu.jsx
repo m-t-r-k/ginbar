@@ -49,7 +49,7 @@ const BarMenu = () => {
 				<h1>{barMenu.headline}</h1>
 			</BgImgTextBannerAltStyle>
 
-			<MyOrders version={placedCount} />
+			{barOpen && <MyOrders version={placedCount} />}
 			<BarMenuList onAddToOrder={barOpen ? addToCart : undefined} />
 			<OrderCart barOpen={barOpen} cart={cart} setCart={setCart} onBarClosed={() => setBarOpen(false)}
 				onPlaced={(order) => { rememberOrder(order); setPlacedCount(n => n + 1); }} />

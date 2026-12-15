@@ -146,3 +146,8 @@ When the bar is closed (the default), the Bar Menu looks exactly as it does toda
 - If a recipe is deactivated or deleted while an order for it is still on the board, the card shows the recipe id as "unknown recipe" instead of failing.
 - The Recipe Editor stays local-only; the Barkeeper View is the first operator page that runs on the live site.
 - The Order Status shown to guests is on trial: the operator wants to see it in use and may remove it if it feels like too much.
+
+## Changes after testing (2026-12-15)
+
+- Closing the bar ends the evening: every order that is not Done (Pending and WIP) is deleted; Done orders stay as history. The Service Station asks first when unfinished orders exist.
+- "Your orders" on the Bar Menu is shown only while the bar is open.

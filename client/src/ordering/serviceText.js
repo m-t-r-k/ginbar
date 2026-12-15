@@ -28,6 +28,7 @@ export const SERVICE_TEXT = {
     confirmDeleteOrder: 'Really delete this order?',
     confirmClearColumn: (column) => `Really delete all orders in ${column}?`,
     confirmDeleteAll: 'Really delete ALL orders?',
+    confirmCloseBar: (count) => `Close the bar? ${count} unfinished ${count === 1 ? 'order is' : 'orders are'} deleted; done orders stay.`,
     deleteFailed: 'Could not delete.',
   },
   de: {
@@ -58,6 +59,7 @@ export const SERVICE_TEXT = {
     confirmDeleteOrder: 'Diese Bestellung wirklich löschen?',
     confirmClearColumn: (column) => `Wirklich alle Bestellungen in ${column} löschen?`,
     confirmDeleteAll: 'Wirklich ALLE Bestellungen löschen?',
+    confirmCloseBar: (count) => `Bar schließen? ${count} offene ${count === 1 ? 'Bestellung wird' : 'Bestellungen werden'} gelöscht, erledigte bleiben.`,
     deleteFailed: 'Löschen hat nicht geklappt.',
   },
 };
