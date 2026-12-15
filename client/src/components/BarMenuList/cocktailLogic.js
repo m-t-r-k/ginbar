@@ -202,3 +202,11 @@ export const getNearMisses = (recipes, answers, count = 3) => {
       return { recipe, reason: NEAR_MISS_REASON[criterion](e, recipe), criterion, evaluation: e };
     });
 };
+
+// Verteilt die Rezepte reihum auf die Spalten (links, rechts, links, …), damit die Lesereihenfolge
+// erhalten bleibt, obwohl jede Karte nur so hoch ist wie ihr Inhalt
+export const splitIntoColumns = (items, count) => {
+  const columns = Array.from({ length: count }, () => []);
+  items.forEach((item, index) => columns[index % count].push(item));
+  return columns;
+};

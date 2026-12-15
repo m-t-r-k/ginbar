@@ -1,14 +1,18 @@
 .bar-menu-list {
     position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px 20px;
-    // Liste wird auf Filterhöhe gestreckt – Zeilen nicht mitstrecken, sonst sind wenige Rezepte riesig
-    align-content: start;
+    display: flex;
+    gap: 20px;
+    // Spalten nicht auf Filterhöhe strecken; jede Karte ist nur so hoch wie ihr Inhalt
+    align-items: flex-start;
+}
 
-    @media screen and (max-width: 1000px) {
-        grid-template-columns: 1fr;
-    }
+// Die Karten werden in BarMenuList reihum auf 1 oder 2 Spalten verteilt (links, rechts, links, …)
+.bar-menu-column {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 // Zutaten exakt wie in den Rezepten schreiben (tag_text kapitalisiert sonst)
 .bar_menu_filter .filter li {

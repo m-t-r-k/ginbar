@@ -1,6 +1,6 @@
 import recipes from '../../data/cocktail-recipes.json';
 import ingredients from '../../data/ingredients.json';
-import {
+import { splitIntoColumns, 
   STRENGTH_OPTIONS, FLAVOR_PROFILES, SPIRIT_OPTIONS, LENGTH_OPTIONS,
   getCandidates, getStrengthLevel, suggestFlavors, getFilterLabel, getSpirits, FLAVOR_TAGS, evaluate, recommend, getNearMisses,
   getAbv, getIngredient, STRENGTH_TARGET, isNonAlcoholic, isTextureAgent, findIngredient, getActiveRecipes, isFiller
@@ -200,4 +200,18 @@ test('alcohol-free drinks get their own level and never get alcohol as alternati
 test('texture agents are recognised regardless of spelling case', () => {
   expect(['gum arabic', ' Gum Arabic ', 'gum arabic solution', 'Glycerin', 'glycerine'].every(isTextureAgent)).toBe(true);
   expect(isTextureAgent('simple syrup')).toBe(false);
+});
+
+describe('splitIntoColumns', () => {
+  it('deals the recipes out left, right, left, right', () => {
+    expect(splitIntoColumns(['a', 'b', 'c', 'd', 'e'], 2)).toEqual([['a', 'c', 'e'], ['b', 'd']]);
+  });
+
+  it('keeps the plain order in one column', () => {
+    expect(splitIntoColumns(['a', 'b', 'c'], 1)).toEqual([['a', 'b', 'c']]);
+  });
+
+  it('gives empty columns for no recipes', () => {
+    expect(splitIntoColumns([], 2)).toEqual([[], []]);
+  });
 });
