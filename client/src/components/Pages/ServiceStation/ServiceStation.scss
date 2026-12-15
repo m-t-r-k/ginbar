@@ -17,7 +17,11 @@ $ss-danger: #E57373;
 #service_station {
   min-height: 100vh;
   padding: 24px 32px;
-  background: $ss-bg;
+  // Same picture as the Bar Menu banner, nearly hidden under the dark tone; columns and cards stay solid
+  background:
+    linear-gradient(rgba($ss-bg, 0.86), rgba($ss-bg, 0.95)),
+    url('/images/what-is-gin-min.webp') center / cover fixed,
+    $ss-bg;
   color: $ss-text;
 
   h1 { @include secondary_headline; color: $ss-text; }
