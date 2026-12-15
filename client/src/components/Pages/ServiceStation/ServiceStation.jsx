@@ -16,7 +16,9 @@ const OrderCard = ({ order, text, actions, onDelete, onDragStart, onDragEnd }) =
     <div className="orderMeta">
       <span className="orderTag">{order.tag}</span>
       <span className="orderTime">{timeLabel(order.createdAt)}</span>
-      <button type="button" className="deleteOrder" aria-label={text.deleteOrder} title={text.deleteOrder} onClick={onDelete}>×</button>
+      <button type="button" className="deleteOrder" aria-label={text.deleteOrder} title={text.deleteOrder} onClick={onDelete}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
     </div>
     <ul className="orderDrinks">
       {order.items.map(item => (

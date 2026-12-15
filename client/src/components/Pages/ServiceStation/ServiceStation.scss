@@ -193,69 +193,50 @@ $ss-danger: #E57373;
 
   .orderList { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
 
+  // Every card: header row (tag, time), then drinks left and the buttons right
   .orderCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
     background: $ss-card;
     border-left: 3px solid $ss-pending;
-    padding: 14px 16px;
+    padding: 10px 12px;
 
     &[draggable] { cursor: grab; }
   }
 
   .wip .orderCard { border-left-color: $ss-wip; }
-
-  // In WIP the card is only the header of the order: its drinks are shown in full below
-  .wip .orderCard {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 12px;
-    padding: 8px 12px;
-
-    .orderMeta { grid-column: 1 / -1; margin-bottom: 4px; }
-
-    .orderDrinks {
-      @include simple_text($ss-muted);
-
-      li { display: inline; }
-      li + li::before { content: ', '; }
-    }
-
-    .orderActions { margin-top: 0; }
-    .orderActions button { padding: 6px 12px; }
-  }
   .done .orderCard { border-left-color: $ss-done; opacity: 0.6; }
 
   .orderMeta {
+    grid-column: 1 / -1;
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
   }
 
   .orderTag { @include label_text($ss-text); }
   .orderTime { @include label_text($ss-muted); text-transform: none; white-space: nowrap; margin-left: auto; }
   .orderDrinks { list-style: none; padding: 0; margin: 0; @include larg_ul_text($ss-text); }
 
-  .deleteOrder {
-    border: none;
-    background: none;
-    color: $ss-muted;
-    font-size: 20px;
-    line-height: 16px;
-    padding: 0 2px;
-    cursor: pointer;
+  // In WIP the drinks are shown in full below, so the card lists them small in one line
+  .wip .orderDrinks {
+    @include simple_text($ss-muted);
 
-    &:hover { color: $ss-danger; }
+    li { display: inline; }
+    li + li::before { content: ', '; }
   }
 
+  // Touch-sized buttons (tablet)
   .orderActions {
     display: flex;
-    justify-content: flex-end;
     gap: 8px;
-    margin-top: 12px;
 
     button {
-      padding: 8px 16px;
+      min-height: 40px;
+      padding: 0 16px;
       border: 1px solid $ss-line;
       background: transparent;
       @include label_text($ss-text);
@@ -264,6 +245,32 @@ $ss-danger: #E57373;
       &.primary { background: $ss-text; color: $dark-grey; border-color: $ss-text; }
       &:disabled { opacity: 0.35; cursor: default; }
     }
+
+  }
+
+  // Narrow cards (tablet, Pending/Done): buttons go below the drinks
+  .orderList { container-type: inline-size; }
+  @container (max-width: 300px) {
+    .orderCard { grid-template-columns: minmax(0, 1fr); }
+    .orderActions { justify-content: flex-end; margin-top: 8px; }
+  }
+
+  // Touch-sized delete button in the card header
+  .deleteOrder {
+    width: 40px;
+    height: 36px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid $ss-line;
+    background: transparent;
+    color: $ss-muted;
+    cursor: pointer;
+
+    svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    &:hover { color: $ss-danger; border-color: $ss-danger; }
   }
 
   .emptyWip { @include simple_text($ss-muted); margin-top: 24px; text-align: center; }
@@ -285,6 +292,7 @@ $ss-danger: #E57373;
       @include secondary_headline;
       color: $ss-muted;
       font-size: 26px;
+      line-height: 1.2;
       cursor: pointer;
     }
 
@@ -295,7 +303,7 @@ $ss-danger: #E57373;
       margin: 4px 0;
     }
     > li.open + li { border-top-color: transparent; }
-    > li.open > button { color: white; cursor: default; }
+    > li.open > button { color: white; font-size: 40px; padding: 18px 0 14px; cursor: default; }
   }
 
   .recipeBody { padding: 0 4px 20px; }
@@ -310,28 +318,33 @@ $ss-danger: #E57373;
       grid-template-columns: 110px 1fr;
       gap: 12px;
       padding: 6px 0;
-      font-family: 'Raleway_Medium';
+      font-family: 'Raleway_Light';
+      font-weight: 300;
       font-size: 22px;
       line-height: 30px;
       color: $ss-text;
     }
 
-    .amount { font-family: 'Raleway_Bold'; text-align: right; }
+    .amount { font-weight: 600; text-align: right; }
   }
 
   .recipeGlass {
-    @include larg_ul_text($ss-text);
+    font-family: 'Raleway_Light';
+    font-weight: 300;
+    font-size: 20px;
+    color: $ss-text;
     margin-bottom: 12px;
 
-    span { font-family: 'Raleway_Bold'; }
+    span { font-weight: 600; }
   }
 
   .recipeInstructions {
-    font-family: 'Raleway_Medium';
+    font-family: 'Raleway_Light';
+    font-weight: 300;
     font-size: 20px;
     line-height: 32px;
     color: $ss-text;
 
-    span { font-family: 'Raleway_Bold'; }
+    span { font-weight: 600; }
   }
 }
