@@ -1,0 +1,39 @@
+// Browser side of the ordering API (ADR 0002).
+
+const PIN_KEY = 'barkeeperPin';
+
+export const storedPin = () => {
+  try { return window.localStorage.getItem(PIN_KEY) || ''; } catch { return ''; }
+};
+export const storePin = (pin) => {
+  try {
+    if (pin) window.localStorage.setItem(PIN_KEY, pin);
+    else window.localStorage.removeItem(PIN_KEY);
+  } catch { /* private mode: PIN only for this session */ }
+};
+
+const request = (method, path, { body, pin } = {}) =>
+  fetch(path, {
+    method,
+    headers: { 'content-type': 'application/json', ...(pin ? { 'x-barkeeper-pin': pin } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+// Without a reachable API (e.g. plain `vite` without Netlify) the bar counts as closed
+export const fetchBarState = async () => {
+  try {
+    const res = await request('GET', '/api/bar');
+    return res.ok ? await res.json() : { open: false };
+  } catch {
+    return { open: false };
+  }
+};
+
+export const checkPin = async (pin) => (await request('GET', '/api/barkeeper', { pin })).status === 204;
+
+export const setBarOpen = async (open, pin) => {
+  const res = await request('PUT', '/api/bar', { body: { open }, pin });
+  if (res.status === 401) throw new Error('unauthorized');
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};

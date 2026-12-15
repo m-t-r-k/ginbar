@@ -6,16 +6,22 @@ Spec: `../spec.md` · ADR: `docs/adr/0002-ordering-via-netlify-functions-and-pol
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Netlify config in the repo declares the functions; `/api/*` reaches the functions; page routes still fall back to the SPA
-- [ ] Local development runs functions and Blobs through the Netlify CLI; how to start it is documented in the README or package scripts
-- [ ] Orders module exposes read and set bar state against an injected store; bar state defaults to closed when missing
-- [ ] Barkeeper operations require the PIN (request header) and reject a missing or wrong PIN with 401; the PIN comes from an environment variable
-- [ ] `/service-station/` route exists, is not linked from the navigation and is disallowed in `robots.txt`
-- [ ] PIN entry screen; a successful PIN is stored on the device; a stored PIN that stops working (PIN changed) brings the PIN screen back
-- [ ] "Bar open" switch shows the server state and changes it
-- [ ] The Bar Menu fetches the bar state on load; the page looks unchanged
-- [ ] Tests (in-memory store): bar state default closed, set and read back, PIN required / wrong / right
-- [ ] All existing tests pass
-- [ ] Verified by hand: locally via Netlify CLI, and the operator sets the PIN environment variable in Netlify before the first deploy
+- [x] Netlify config in the repo declares the functions; `/api/*` reaches the functions; page routes still fall back to the SPA
+- [x] Local development runs functions and Blobs through the Netlify CLI; how to start it is documented in the README or package scripts
+- [x] Orders module exposes read and set bar state against an injected store; bar state defaults to closed when missing
+- [x] Barkeeper operations require the PIN (request header) and reject a missing or wrong PIN with 401; the PIN comes from an environment variable
+- [x] `/service-station/` route exists, is not linked from the navigation and is disallowed in `robots.txt`
+- [x] PIN entry screen; a successful PIN is stored on the device; a stored PIN that stops working (PIN changed) brings the PIN screen back
+- [x] "Bar open" switch shows the server state and changes it
+- [x] The Bar Menu fetches the bar state on load; the page looks unchanged
+- [x] Tests (in-memory store): bar state default closed, set and read back, PIN required / wrong / right
+- [x] All existing tests pass
+- [x] Verified locally via Netlify CLI (API calls with curl; production build bundles the function)
+- [ ] Operator: set `BARKEEPER_PIN` in Netlify (Site configuration → Environment variables) before the first deploy; check the Service Station page in a browser
+
+## Comments
+
+- Netlify build settings now live in the root `netlify.toml` (`base = "client"`, `publish = "build"`). If the Netlify UI had different settings, the file wins; verify with a deploy preview.
+- The API is one function (`/api/*`); the PIN check endpoint is `GET /api/barkeeper`.

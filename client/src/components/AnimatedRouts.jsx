@@ -8,6 +8,7 @@ import GinTypes from "./Pages/GinTypes/GinTypes";
 import BarMenu from "./Pages/BarMenu/BarMenu";
 import Imprint from "./Pages/Imprint/Imprint";
 import EditRecipes from "./Pages/EditRecipes/EditRecipes";
+import ServiceStation from "./Pages/ServiceStation/ServiceStation";
 import { AnimatePresence } from "framer-motion";
 
 function AnimatedRoutes() {
@@ -26,6 +27,7 @@ function AnimatedRoutes() {
           <Route path="/dev-edit-recipes/" element={<EditRecipes />} />
         )}
         <Route path="/imprint/" element={<Imprint />} />
+        <Route path="/service-station/" element={<ServiceStation />} />
       </Routes>
     </AnimatePresence>
   );

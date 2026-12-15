@@ -1,0 +1,14 @@
+# Build settings for Netlify. Paths below are relative to `base`.
+[build]
+  base = "client"
+  command = "npm run build"
+  publish = "build"
+  # Ordering API (ADR 0002); each function declares its own /api/* path
+  functions = "netlify/functions"
+
+# Local development: `npm run dev:netlify` in client/ (Vite on 3000, site + functions on 8888,
+# BARKEEPER_PIN from client/.env)
+[dev]
+  command = "npm start"
+  targetPort = 3000
+  port = 8888
