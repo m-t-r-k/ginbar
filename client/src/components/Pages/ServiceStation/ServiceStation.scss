@@ -257,10 +257,10 @@ $ss-danger: #E57373;
 
   .orderTime { @include label_text($ss-muted); text-transform: none; white-space: nowrap; }
   .orderTag { @include label_text($ss-text); }
-  .orderDrinks { list-style: none; padding: 0; margin: 0; @include larg_ul_text($ss-text); }
+  .orderDrinks { list-style: none; padding: 0; margin: 0; @include larg_ul_text(white); }
 
   // In WIP the drinks are shown in full below, so the card lists them smaller
-  .wip .orderDrinks { @include simple_text($ss-muted); }
+  .wip .orderDrinks { @include simple_text(white); }
 
   // Touch-sized, all buttons of a card equally wide
   .orderActions {

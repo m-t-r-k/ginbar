@@ -24,12 +24,12 @@ export const clockTime = (createdAt) => {
   return `${pad(created.getHours())}:${pad(created.getMinutes())}`;
 };
 
-// "20:14 · +6 min": local time of the order and the time since (no words, so no translation)
+// "20:14 | +6 min": local time of the order and the time since (no words, so no translation)
 export const timeLabel = (createdAt, now = new Date()) => {
   const created = new Date(createdAt);
   const minutes = Math.max(0, Math.floor((now - created) / 60000));
   const since = minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
-  return `${clockTime(createdAt)} · +${since}`;
+  return `${clockTime(createdAt)} | +${since}`;
 };
 
 // True when an order shows up that the previous poll didn't have. `previousIds` is null

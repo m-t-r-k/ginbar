@@ -29,9 +29,9 @@ describe('board columns', () => {
 describe('time label', () => {
   it('shows the order time and how long ago it was placed', () => {
     const now = new Date(2026, 11, 15, 20, 20, 30);
-    expect(timeLabel(at(20, 14), now)).toBe('20:14 · +6 min');
-    expect(timeLabel(at(20, 20), now)).toBe('20:20 · +0 min');
-    expect(timeLabel(at(18, 5), now)).toBe('18:05 · +2 h 15 min');
+    expect(timeLabel(at(20, 14), now)).toBe('20:14 | +6 min');
+    expect(timeLabel(at(20, 20), now)).toBe('20:20 | +0 min');
+    expect(timeLabel(at(18, 5), now)).toBe('18:05 | +2 h 15 min');
   });
 });
 
