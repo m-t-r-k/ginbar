@@ -8,6 +8,5 @@ export const isAllowedMove = (from, to) => ALLOWED_MOVES.has(`${from}>${to}`);
 
 export const MAX_QUANTITY = 20;
 export const MAX_TAG = 40;
-export const MAX_NOTE = 200;
 
 export const recipeById = (recipeId) => RECIPES.find(recipe => recipe.id === recipeId);

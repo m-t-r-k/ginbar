@@ -93,19 +93,19 @@ describe('placing an order', () => {
       status: 'pending',
       items: [{ recipeId: ACTIVE_ID, quantity: 2 }, { recipeId: OTHER_ACTIVE_ID, quantity: 1 }],
       tag: 'Tisch 3',
-      note: 'little ice',
     });
+    // There is no note on an order (dropped from the spec); a sent one is ignored
+    expect(placed).not.toHaveProperty('note');
     expect(placed.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(Number.isNaN(Date.parse(placed.createdAt))).toBe(false);
     expect(await allOrders()).toEqual([placed]);
   });
 
-  it('works without Order Tag and note', async () => {
+  it('works without an Order Tag', async () => {
     const { openBar, order } = setup();
     await openBar();
-    const placed = await (await order({ items: [{ recipeId: ACTIVE_ID, quantity: 1 }], tag: '   ', note: '' })).json();
+    const placed = await (await order({ items: [{ recipeId: ACTIVE_ID, quantity: 1 }], tag: '   ' })).json();
     expect(placed).not.toHaveProperty('tag');
-    expect(placed).not.toHaveProperty('note');
   });
 
   it.each([
@@ -323,14 +323,13 @@ describe('two devices clicking at the same moment', () => {
 });
 
 describe('overlong texts', () => {
-  it('cuts Order Tag and note to their maximum length instead of rejecting', async () => {
+  it('cuts the Order Tag to its maximum length instead of rejecting', async () => {
     const { openBar, order } = setup();
     await openBar();
-    const res = await order({ items: [{ recipeId: ACTIVE_ID, quantity: 1 }], tag: 'x'.repeat(50), note: 'y'.repeat(250) });
+    const res = await order({ items: [{ recipeId: ACTIVE_ID, quantity: 1 }], tag: 'x'.repeat(50) });
     expect(res.status).toBe(201);
     const placed = await res.json();
     expect(placed.tag).toBe('x'.repeat(40));
-    expect(placed.note).toBe('y'.repeat(200));
   });
 });
 

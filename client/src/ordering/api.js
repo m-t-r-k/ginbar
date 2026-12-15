@@ -3,7 +3,7 @@
 
 import RECIPES from '../data/cocktail-recipes.json';
 import { getActiveRecipes } from '../components/BarMenuList/cocktailLogic.js';
-import { isAllowedMove, MAX_NOTE, MAX_QUANTITY, MAX_TAG, ORDER_STATUSES } from './rules.js';
+import { isAllowedMove, MAX_QUANTITY, MAX_TAG, ORDER_STATUSES } from './rules.js';
 
 const BAR_KEY = 'bar';
 const ORDER_PREFIX = 'order/';
@@ -45,12 +45,10 @@ const parseOrder = (body) => {
     ACTIVE_RECIPE_IDS.has(item?.recipeId)
     && Number.isInteger(item.quantity) && item.quantity >= 1 && item.quantity <= MAX_QUANTITY);
   const tag = optionalText(body.tag, MAX_TAG);
-  const note = optionalText(body.note, MAX_NOTE);
-  if (!validItems || !tag.ok || !note.ok) return null;
+  if (!validItems || !tag.ok) return null;
   return {
     items: mergeItems(items),
     ...(tag.text && { tag: tag.text }),
-    ...(note.text && { note: note.text }),
   };
 };
 

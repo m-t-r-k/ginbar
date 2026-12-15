@@ -23,7 +23,6 @@ const OrderCard = ({ order, text, actions, onDelete, onDragStart, onDragEnd }) =
         <li key={item.recipeId}>{item.quantity}× {recipeById(item.recipeId)?.title ?? text.unknownRecipe(item.recipeId)}</li>
       ))}
     </ul>
-    {order.note && <div className="orderNote">{order.note}</div>}
     <div className="orderActions">
       {actions.map(action => (
         <button key={action.label} type="button" className={action.primary ? 'primary' : ''} disabled={action.disabled} onClick={action.onClick}>

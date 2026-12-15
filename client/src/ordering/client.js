@@ -43,8 +43,8 @@ export const setBarOpen = async (open, pin) => {
 };
 
 // Resolves to { order } on success, { closed: true } when the bar closed in the meantime
-export const placeOrder = async ({ items, tag, note }) => {
-  const res = await request('POST', '/api/orders', { body: { items, tag, note } });
+export const placeOrder = async ({ items, tag }) => {
+  const res = await request('POST', '/api/orders', { body: { items, tag } });
   if (res.status === 409) return { closed: true };
   return { order: await ensureOk(res).json() };
 };

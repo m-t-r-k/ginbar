@@ -10,7 +10,7 @@ On an evening at the home bar, guests pick a cocktail from the Bar Menu on their
 
 ## Solution
 
-While the operator has the bar open, the Bar Menu turns into an order form. Guests, or the operator on their behalf, add recipes to a small cart, optionally add an Order Tag (a name or a table) and a note, and send the order. The ordering device shows the Order Status of its own recent orders.
+While the operator has the bar open, the Bar Menu turns into an order form. Guests, or the operator on their behalf, add recipes to a small cart, optionally add an Order Tag (a name or a table), and send the order. The order panel stays docked at the bottom of the Bar Menu while the cart holds drinks, so there is no extra step to open a form. The ordering device shows the Order Status of its own recent orders.
 
 The operator works from the Barkeeper View, a PIN-protected page on a laptop or tablet. It shows a Kanban board with the columns Pending, WIP and Done. The operator moves one order at a time into WIP, and sees the full recipe of every drink in that order. Done orders stay on the board as the evening's history until the operator deletes them. New orders appear automatically within a few seconds and play a sound.
 
@@ -35,7 +35,7 @@ When the bar is closed (the default), the Bar Menu looks exactly as it does toda
 10. As a guest, I want to change quantities and remove drinks in the order form, so that I can fix mistakes.
 11. As a guest, I want to optionally enter an Order Tag (my name or a table), so that the operator knows where the drinks go.
 12. As a guest, I want to send an order without an Order Tag, so that ordering is not blocked by a field the operator can live without.
-13. As a guest, I want to optionally add a note (e.g. "little ice"), so that I can ask for small changes.
+13. ~~As a guest, I want to optionally add a note.~~ Dropped: it was only ever used for "alcohol-free, please"; the Bar Menu has alcohol-free recipes.
 14. As a guest, I want the ordering controls and texts in my Menu Language (DE/EN), so that ordering reads like the rest of the Bar Menu.
 15. As a guest, I want a clear confirmation after sending, so that I know the order arrived.
 16. As a guest, I want my cart to be cleared after a successful order, so that I don't order the same drinks twice by accident.
@@ -71,7 +71,7 @@ When the bar is closed (the default), the Bar Menu looks exactly as it does toda
 37. As the operator, I want Pending sorted oldest first, so that whoever waited longest is served first.
 38. As the operator, I want Done sorted newest first, so that the latest served order is on top.
 39. As the operator, I want each card to show the order time and how long ago it was placed (e.g. "20:14 · 6 min ago"), so that I see how long guests have been waiting.
-40. As the operator, I want each card to show the Order Tag (if any), the drinks with their quantities and the note (if any), so that I know exactly what to make and for whom.
+40. As the operator, I want each card to show the Order Tag (if any), the drinks with their quantities, so that I know exactly what to make and for whom.
 41. As the operator, I want to start any Pending order, not only the top one, so that I can pull a quick drink forward.
 42. As the operator, I want at most one order in WIP, with Start disabled while one is there, so that I always know which order I'm working on.
 43. As the operator, I want to move the WIP order to Done, so that it becomes history and WIP is free again.
@@ -98,11 +98,11 @@ When the bar is closed (the default), the Bar Menu looks exactly as it does toda
 
 - **Backend in the existing Netlify site (ADR 0002).** Netlify Functions provide a small HTTP API under `/api/...`; Netlify Blobs store the bar state and the orders. Nothing outside Netlify is added. The site currently has no Netlify config file in the repo; one is introduced to declare the functions directory and keep the SPA fallback for page routes while letting `/api/*` reach the functions. Local development runs through the Netlify CLI so functions and Blobs work locally.
 - **Storage shape.** One Blob holds the bar state (`open: boolean`, default closed when missing). Each order is its own Blob keyed by its id, so two guests ordering at the same moment never overwrite each other. A small WIP lock Blob records which order last entered WIP. Status changes use the Blobs' conditional writes (only if unchanged / only if new), so two devices clicking at once can never both win.
-- **Order shape.** `id` (random, unguessable), `createdAt` (ISO timestamp), `status` (`pending | wip | done`), `items` (list of `{ recipeId, quantity }`, where `recipeId` is the recipe's existing numeric id), `tag` (optional string), `note` (optional string). Orders reference recipes by id only; the recipe content comes from the recipe data bundled with the client, which is also how the Barkeeper View renders the full recipe.
+- **Order shape.** `id` (random, unguessable), `createdAt` (ISO timestamp), `status` (`pending | wip | done`), `items` (list of `{ recipeId, quantity }`, where `recipeId` is the recipe's existing numeric id), `tag` (optional string). (An earlier `note` field was dropped; a sent note is ignored.) Orders reference recipes by id only; the recipe content comes from the recipe data bundled with the client, which is also how the Barkeeper View renders the full recipe.
 - **One orders module, thin adapters.** All ordering rules live in one module that works against a small store interface (get/set/delete/list): place order, read orders by ids, read all orders, change status, delete one / by status / all, read and set bar state. The Netlify Functions only translate HTTP to calls on this module and inject the Netlify Blobs store. Tests inject an in-memory store.
 - **Rules enforced by the orders module (the server is the source of truth):**
   - Placing an order is rejected while the bar is closed.
-  - An order must contain at least one item; every `recipeId` must be an active recipe; every quantity is a whole number from 1 to 20; Order Tag and note are trimmed, empty becomes absent, and each is cut to its maximum length. The same recipe listed twice becomes one line.
+  - An order must contain at least one item; every `recipeId` must be an active recipe; every quantity is a whole number from 1 to 20; the Order Tag is trimmed, empty becomes absent, and it is cut to its maximum length. The same recipe listed twice becomes one line.
   - Status moves are only pending → wip, wip → done, wip → pending, done → wip. A move to WIP is rejected while another order is in WIP.
   - A status change states the status it expects to move from; if the order is no longer in that status (another device was faster), the change is rejected. This is "first click wins".
 - **API contract (all JSON).**
@@ -121,7 +121,7 @@ When the bar is closed (the default), the Bar Menu looks exactly as it does toda
 ## Testing Decisions
 
 - A good test checks behaviour through the public surface of a module (what goes in, what comes out, which calls are rejected) and never its internals. Tests run in Vitest's node environment, like the existing ones.
-- **Main seam: the orders module, against an in-memory store.** This covers nearly every rule: bar closed rejects orders; validation of items, quantities, recipe ids, Order Tag and note; the allowed status moves; at most one WIP; "first click wins"; delete one / by status / all; read by ids drops missing ones.
+- **Main seam: the orders module, against an in-memory store.** This covers nearly every rule: bar closed rejects orders; validation of items, quantities, recipe ids and Order Tag; the allowed status moves; at most one WIP; "first click wins"; delete one / by status / all; read by ids drops missing ones.
 - **PIN check:** the barkeeper operations reject a missing or wrong PIN and accept the right one. This is tested at the same seam by calling it the way the function adapter does.
 - **Pure client logic:** board sorting (Pending oldest first, Done newest first), button enablement (Start disabled while WIP is taken), the "time · Δt" label, and the 12-hour pruning of the device's order ids.
 - **UI text completeness:** the new ordering and Barkeeper texts exist in both languages, extending the existing UI text tests.
