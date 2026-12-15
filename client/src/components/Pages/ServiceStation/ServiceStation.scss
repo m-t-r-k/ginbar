@@ -236,13 +236,26 @@ $ss-danger: #E57373;
       text-align: center;
       cursor: pointer;
 
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
       &.primary { background: $ss-text; color: $dark-grey; border-color: $ss-text; }
       &:disabled { opacity: 0.35; cursor: default; }
+
+      // Hover only with a mouse; on the tablet a tap would leave it stuck
+      @media (hover: hover) {
+        &:hover:not(:disabled) { background: $ss-line; border-color: $ss-muted; }
+        &.primary:hover:not(:disabled) { background: $medium-grey; border-color: $medium-grey; }
+      }
+      &:active:not(:disabled) { background: $ss-line; }
+      &.primary:active:not(:disabled) { background: $medium-grey; }
     }
 
     .cancelOrder {
       color: $ss-muted;
-      &:hover { color: $ss-danger; border-color: $ss-danger; }
+
+      @media (hover: hover) {
+        &:hover:not(:disabled) { background: rgba($ss-danger, 0.12); color: $ss-danger; border-color: $ss-danger; }
+      }
     }
   }
 
