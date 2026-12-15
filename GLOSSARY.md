@@ -9,7 +9,7 @@ The page listing every active cocktail the home bar can mix, with an ingredient 
 _Avoid_: Cocktail list, drinks page
 
 **Menu Language**:
-The language a guest reads the Bar Menu in: German or English. For now it applies to the Bar Menu only; the rest of the site is German.
+The language a guest reads the Bar Menu in: German or English. For now it applies to the Bar Menu and the Barkeeper View only; the rest of the site is German.
 _Avoid_: Locale, site language
 
 **Language Switch**:
@@ -41,6 +41,24 @@ Ingredients that decorate a recipe and do not count towards its volume or streng
 **Cocktail Guide**:
 The question flow ("Not sure? Let us pick for you") that recommends recipes by strength, flavor, base spirit and length.
 _Avoid_: Wizard, recommender
+
+## Ordering
+
+**Order**:
+A request for one or more recipes to be mixed at the home bar during an evening. A guest places it from the Bar Menu, or the operator places it for them. No money is involved.
+_Avoid_: Purchase, Bestellung (in code)
+
+**Order Tag**:
+An optional free-text hint on an order that says who it is for, such as a guest's name or a table ("Tisch 3"). An order without one is still valid.
+_Avoid_: Customer, guest name (as a required field)
+
+**Order Status**:
+Where an order stands: **Pending** (placed, not started), **WIP** (being mixed; at most one order at a time) or **Done** (served). Done orders stay visible as history until the operator deletes them.
+_Avoid_: Erledigt, open/closed
+
+**Barkeeper View**:
+The page where the operator sees incoming orders live and works through them. It has its own Language Switch and opens in English.
+_Avoid_: Admin, dashboard, kitchen display
 
 **Recipe Editor**:
 The local-only page (`/dev-edit-recipes/`) where the operator adds and edits recipes and ingredients.
