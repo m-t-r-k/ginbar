@@ -219,4 +219,20 @@
   .column { transition: outline-color 0.1s, opacity 0.1s; outline: 2px dashed transparent; outline-offset: -2px; }
   .column.dropTarget { outline-color: #2E7D32; }
   .column.noDrop { opacity: 0.5; }
+
+  .serviceLanguage {
+    display: flex;
+    gap: 4px;
+
+    button {
+      border: none;
+      background: none;
+      padding: 4px 6px;
+      @include nav_item_text($medium-grey);
+      font-size: 16px;
+      cursor: pointer;
+
+      &.active { color: $dark-grey; }
+    }
+  }
 }

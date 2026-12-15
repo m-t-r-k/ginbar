@@ -25,3 +25,8 @@ export const timeLabel = (createdAt, now = new Date()) => {
   const since = minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
   return `${pad(created.getHours())}:${pad(created.getMinutes())} · +${since}`;
 };
+
+// True when an order shows up that the previous poll didn't have. `previousIds` is null
+// before the first load, so opening the page never rings.
+export const hasNewOrders = (previousIds, orders) =>
+  previousIds !== null && orders.some(order => !previousIds.includes(order.id));

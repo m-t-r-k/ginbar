@@ -6,10 +6,16 @@ Spec: `../spec.md`
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Sound on new orders only, never on the first load; unlocked by the PIN entry or another user interaction
-- [ ] Screen wake lock requested while the page is visible and re-requested after returning to the tab; silently skipped where unsupported
-- [ ] Language Switch on the Service Station, default English, stored separately from the Bar Menu's choice
-- [ ] All Barkeeper View texts in both languages, covered by a completeness test
-- [ ] Verified by hand: sound plays on a new order from a second device; screen stays on
+- [x] Sound on new orders only, never on the first load; unlocked by the PIN entry or another user interaction
+- [x] Screen wake lock requested while the page is visible and re-requested after returning to the tab; silently skipped where unsupported
+- [x] Language Switch on the Service Station, default English, stored separately from the Bar Menu's choice
+- [x] All Barkeeper View texts in both languages, covered by a completeness test
+- [x] Verified in headless Chrome: no tone on first load, two tones on a new order; DE/EN switch persists across reloads
+- [ ] Operator: hear the sound on the laptop/tablet and check the screen stays on
+
+## Comments
+
+- The sound is generated with Web Audio (two short tones), no audio file. Any click or key press on the page unlocks it.
+- Wake lock is skipped silently where the browser lacks it.

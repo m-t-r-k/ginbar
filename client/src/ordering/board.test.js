@@ -1,4 +1,4 @@
-import { boardColumns, canMove, canStart, timeLabel } from './board';
+import { boardColumns, canMove, canStart, hasNewOrders, timeLabel } from './board';
 
 const at = (h, m) => new Date(2026, 11, 15, h, m).toISOString();
 const order = (id, status, createdAt) => ({ id, status, createdAt, items: [] });
@@ -55,5 +55,23 @@ describe('drop rules (same as the buttons)', () => {
     expect(canMove(pending, 'done', board)).toBe(false);
     expect(canMove(done, 'pending', board)).toBe(false);
     expect(canMove(pending, 'pending', board)).toBe(false);
+  });
+});
+
+describe('new order sound', () => {
+  const a = order('a', 'pending', at(20, 0));
+  const b = order('b', 'pending', at(20, 1));
+
+  it('stays silent on the first load', () => {
+    expect(hasNewOrders(null, [a, b])).toBe(false);
+  });
+
+  it('rings when an order appears that was not there before', () => {
+    expect(hasNewOrders(['a'], [a, b])).toBe(true);
+  });
+
+  it('stays silent when orders only move or disappear', () => {
+    expect(hasNewOrders(['a', 'b'], [{ ...a, status: 'wip' }, b])).toBe(false);
+    expect(hasNewOrders(['a', 'b'], [a])).toBe(false);
   });
 });

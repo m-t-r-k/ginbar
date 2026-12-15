@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import './ServiceStation.scss';
 import { checkPin, deleteOrders, fetchBarState, fetchOrders, moveOrder, setBarOpen, storedPin, storePin } from "../../../ordering/client";
-import { boardColumns, canMove, canStart, timeLabel } from "../../../ordering/board";
+import { boardColumns, canMove, canStart, hasNewOrders, timeLabel } from "../../../ordering/board";
+import { keepScreenOn, playNewOrderSound, unlockSound } from "../../../ordering/attention";
 import { serviceText } from "../../../ordering/serviceText";
 import RecipesData from "../../../data/cocktail-recipes.json";
 import WipRecipes from "./WipRecipes";
@@ -72,8 +73,29 @@ const OrderCard = ({ order, text, actions, onDelete, onDragStart, onDragEnd }) =
   </li>
 );
 
+// The Barkeeper View has its own language, English by default (stored apart from the Menu Language)
+const LANGUAGE_KEY = 'serviceLanguage';
+const storedLanguage = () => {
+  try { return window.localStorage.getItem(LANGUAGE_KEY) === 'de' ? 'de' : 'en'; } catch { return 'en'; }
+};
+
+const LanguageSwitch = ({ language, onChange }) => (
+  <span className="serviceLanguage" role="group" aria-label="Language / Sprache">
+    {['de', 'en'].map(option => (
+      <button key={option} type="button" className={option === language ? 'active' : ''}
+        aria-pressed={option === language} onClick={() => onChange(option)}>{option.toUpperCase()}</button>
+    ))}
+  </span>
+);
+
 const ServiceStation = () => {
-  const text = serviceText('en');
+  const [language, setLanguageState] = useState(storedLanguage);
+  const text = serviceText(language);
+  const setLanguage = (next) => {
+    setLanguageState(next);
+    try { window.localStorage.setItem(LANGUAGE_KEY, next); } catch { /* private mode */ }
+  };
+  const seenIds = useRef(null);
   const [pin, setPin] = useState(storedPin);
   const [unlocked, setUnlocked] = useState(false);
   const [barOpen, setBarOpenState] = useState(null);
@@ -96,7 +118,11 @@ const ServiceStation = () => {
   }, [unlocked]);
 
   const refresh = useCallback(() => fetchOrders(pin)
-    .then(setOrders)
+    .then(list => {
+      if (hasNewOrders(seenIds.current, list)) playNewOrderSound();
+      seenIds.current = list.map(order => order.id);
+      setOrders(list);
+    })
     .catch(e => { if (e.message === 'unauthorized') lock(); }), [pin, lock]);
 
   // Polling instead of push (ADR 0002); also keeps the "+x min" labels current
@@ -143,9 +169,11 @@ const ServiceStation = () => {
     return refresh();
   };
 
+  useEffect(() => (unlocked ? keepScreenOn() : undefined), [unlocked]);
+
   if (!unlocked) {
     return (
-      <section id="service_station">
+      <section id="service_station" onPointerDown={unlockSound} onKeyDown={unlockSound}>
         <PinGate text={text} onUnlock={(p) => { setPin(p); setUnlocked(true); }} />
         {error && <p className="error" role="alert">{error}</p>}
       </section>
@@ -164,9 +192,10 @@ const ServiceStation = () => {
   };
 
   return (
-    <section id="service_station">
+    <section id="service_station" onPointerDown={unlockSound} onKeyDown={unlockSound}>
       <div className="toolbar">
         <h1>{text.title}</h1>
+        <LanguageSwitch language={language} onChange={setLanguage} />
         <label className={barOpen ? "barSwitch open" : "barSwitch"}>
           <input type="checkbox" checked={barOpen === true} disabled={barOpen === null} onChange={toggleBar} />
           <span>{barOpen ? text.barOpen : text.barClosed}</span>
@@ -205,7 +234,7 @@ const ServiceStation = () => {
               ))}
             </ul>
             {status === 'wip' && (columns.wip[0]
-              ? <WipRecipes key={columns.wip[0].id} order={columns.wip[0]} language="en" text={text} />
+              ? <WipRecipes key={columns.wip[0].id} order={columns.wip[0]} language={language} text={text} />
               : <p className="emptyWip">{text.nothingInWip}</p>)}
           </div>
         ))}
