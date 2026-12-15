@@ -283,13 +283,16 @@ $ss-danger: #E57373;
   .orderDrinks { list-style: none; padding: 0; margin: 0; @include larg_ul_text(white); }
 
 
+  // The Mixing card has no drink list, so its buttons get more room below the time
+  .wip .orderActions { margin-top: 20px; }
+
   // Touch-sized, all buttons of a card equally wide
   .orderActions {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
     gap: 8px;
-    margin-top: 20px; // same as the card padding
+    margin-top: 10px;
 
     button {
       min-height: 40px;
