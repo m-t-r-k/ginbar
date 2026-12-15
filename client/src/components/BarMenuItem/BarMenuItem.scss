@@ -80,7 +80,7 @@
     // normal = light fill; card hovered = outline in the hover colour, since the card turns the same grey;
     // button hovered = dark fill
     @media (hover: hover) {
-        .recipe-item:hover & { outline-color: $medium-grey; opacity: 1; }
+        .recipe-item:hover & { outline-color: #DBDBDB; opacity: 1; }
         &:hover { background: $dark-grey; color: $light-grey; opacity: 1; }
     }
     &:active { background: $dark-grey; color: $light-grey; opacity: 1; }
