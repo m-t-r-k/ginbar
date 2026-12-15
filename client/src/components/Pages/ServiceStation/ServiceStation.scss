@@ -278,6 +278,7 @@ $ss-danger: #E57373;
 
   .orderTime { @include label_text($ss-muted); text-transform: none; white-space: nowrap; }
   .timeBar { color: white; }
+  .tagFor { color: $ss-muted; }
   .orderTag { @include label_text(white); margin-left: auto; text-align: right; } // name/table on the right
   .orderDrinks { list-style: none; padding: 0; margin: 0; @include larg_ul_text(white); }
 

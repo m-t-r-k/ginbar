@@ -19,7 +19,7 @@ const OrderCard = ({ order, text, actions, onDelete, onDragStart, onDragEnd }) =
       <span className="orderTime">{timeLabel(order.createdAt).split('|').map((part, i) => (
         <React.Fragment key={i}>{i > 0 && <span className="timeBar">|</span>}{part}</React.Fragment>
       ))}</span>
-      <span className="orderTag">{order.tag}</span>
+      {order.tag && <span className="orderTag"><span className="tagFor">{text.tagFor}</span> {order.tag}</span>}
     </div>
     <ul className="orderDrinks">
       {order.items.map(item => (
