@@ -277,7 +277,8 @@ $ss-danger: #E57373;
   }
 
   .orderTime { @include label_text($ss-muted); text-transform: none; white-space: nowrap; }
-  .orderTag { @include label_text($ss-text); }
+  .timeBar { color: white; }
+  .orderTag { @include label_text(white); margin-left: auto; text-align: right; } // name/table on the right
   .orderDrinks { list-style: none; padding: 0; margin: 0; @include larg_ul_text(white); }
 
   // In WIP the drinks are shown in full below, so the card lists them smaller

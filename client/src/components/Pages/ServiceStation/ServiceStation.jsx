@@ -15,7 +15,10 @@ const POLL_MS = 4000;
 const OrderCard = ({ order, text, actions, onDelete, onDragStart, onDragEnd }) => (
   <li className="orderCard" draggable onDragStart={onDragStart} onDragEnd={onDragEnd}>
     <div className="orderMeta">
-      <span className="orderTime">{timeLabel(order.createdAt)}</span>
+      {/* The bar between clock and time since is set apart in white */}
+      <span className="orderTime">{timeLabel(order.createdAt).split('|').map((part, i) => (
+        <React.Fragment key={i}>{i > 0 && <span className="timeBar">|</span>}{part}</React.Fragment>
+      ))}</span>
       <span className="orderTag">{order.tag}</span>
     </div>
     <ul className="orderDrinks">
