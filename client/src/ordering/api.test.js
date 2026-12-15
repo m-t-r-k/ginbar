@@ -56,12 +56,13 @@ describe('PIN check', () => {
     expect((await call('GET', '/api/barkeeper')).status).toBe(401);
   });
 
-  it('rejects every PIN when none is configured', async () => {
+  it('rejects every PIN when none is configured, and says so on the PIN check', async () => {
     const res = await handleRequest(
       new Request('http://test/api/barkeeper', { headers: { 'x-barkeeper-pin': '' } }),
       { store: memoryStore(), pin: undefined },
     );
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: 'pin_not_configured' });
   });
 });
 

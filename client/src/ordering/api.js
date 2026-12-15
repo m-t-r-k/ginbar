@@ -148,6 +148,8 @@ export const handleRequest = async (request, { store, pin }) => {
     }
 
     case 'GET /api/barkeeper':
+      // A missing BARKEEPER_PIN must not look like a wrong PIN
+      if (!pin) return json({ error: 'pin_not_configured' }, 503);
       return empty(barkeeper ? 204 : 401);
 
     default:
