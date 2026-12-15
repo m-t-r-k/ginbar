@@ -1,13 +1,27 @@
 @import "../../scss/variables";
 
+// Dark only (no light mode). No shadows: layers differ by surface tone.
+// Same fonts and square buttons as the rest of the site; colour only as a quiet status hint.
+$ss-bg: #141414;
+$ss-column: #1c1c1c;
+$ss-card: #262626;
+$ss-line: #3a3a3a;
+$ss-text: $light-grey;
+$ss-muted: #8c8c8c;
+$ss-pending: #5B9BD5;
+$ss-wip: #66BB6A;
+$ss-done: #8c8c8c;
+$ss-danger: #E57373;
+
 #service_station {
   min-height: 100vh;
   padding: 24px 32px;
-  background: $light-grey;
+  background: $ss-bg;
+  color: $ss-text;
 
-  h1 { @include secondary_headline; }
+  h1 { @include secondary_headline; color: $ss-text; }
 
-  .error { @include simple_text(#B00020); margin-top: 12px; }
+  .error { @include simple_text($ss-danger); margin-top: 12px; }
 
   .pinGate {
     display: flex;
@@ -23,9 +37,20 @@
       letter-spacing: 12px;
       text-align: center;
       padding: 8px;
+      border: 1px solid $ss-line;
+      background: $ss-card;
+      color: $ss-text;
+
+      &:focus { outline: none; border-color: $ss-pending; }
     }
 
-    button { @include nav_item_text($dark-grey); padding: 10px 24px; cursor: pointer; }
+    button {
+      @include nav_item_text($dark-grey);
+      padding: 10px 24px;
+      border: none;
+      background: $ss-text;
+      cursor: pointer;
+    }
     button:disabled { opacity: 0.4; cursor: default; }
   }
 
@@ -36,69 +61,94 @@
     gap: 24px;
   }
 
+  .toolbar .barSwitch { margin-left: auto; }
+
+  .serviceLanguage {
+    display: flex;
+    gap: 4px;
+
+    button {
+      border: none;
+      background: none;
+      padding: 4px 6px;
+      @include nav_item_text($ss-muted);
+      font-size: 16px;
+      cursor: pointer;
+
+      &.active { color: $ss-text; }
+    }
+  }
+
+  // Bar open / closed: slide switch with a cocktail glass in the knob
   .barSwitch {
     display: flex;
     align-items: center;
     gap: 12px;
-    @include larg_ul_text($medium-grey);
+    @include larg_ul_text($ss-muted);
     cursor: pointer;
 
     // The real checkbox stays for keyboard and screen readers, but is invisible
     input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 
-    &.open { color: #2E7D32; }
+    &.open { color: $ss-wip; }
     &:has(input:disabled) { opacity: 0.5; cursor: default; }
   }
 
-  // Slide switch: dark track with a grey glass when closed; green track, knob right, green glass when open
   .barSwitchTrack {
     position: relative;
     width: 72px;
     height: 38px;
     border-radius: 19px;
-    background: $dark-grey;
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
-    transition: background 0.3s ease, box-shadow 0.3s ease;
+    background: $ss-card;
+    border: 1px solid $ss-line;
+    transition: background 0.3s ease, border-color 0.3s ease;
   }
-
-  .barSwitch.open .barSwitchTrack {
-    background: #2E7D32;
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25), 0 0 14px rgba(46, 125, 50, 0.45);
-  }
-  .barSwitch.open .barSwitchKnob { transform: translateX(34px); }
-  .barSwitch.open .barSwitchKnob svg { stroke: #2E7D32; }
 
   .barSwitchKnob {
     position: absolute;
-    top: 3px;
-    left: 3px;
+    top: 2px;
+    left: 2px;
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: white;
+    background: $ss-muted;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); // a little overshoot
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease; // a little overshoot
 
     svg {
       width: 18px;
       height: 18px;
       fill: none;
-      stroke: $medium-grey;
+      stroke: $ss-bg;
       stroke-width: 2;
       stroke-linecap: round;
       stroke-linejoin: round;
-      transition: stroke 0.3s ease;
     }
   }
 
-  .barSwitch input:focus-visible + .barSwitchTrack { outline: 2px solid #1E6FB8; outline-offset: 3px; }
+  .barSwitch.open .barSwitchTrack { background: rgba($ss-wip, 0.25); border-color: $ss-wip; }
+  .barSwitch.open .barSwitchKnob { transform: translateX(34px); background: $ss-wip; }
+
+  .barSwitch input:focus-visible + .barSwitchTrack { outline: 2px solid $ss-pending; outline-offset: 3px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .barSwitchTrack, .barSwitchKnob, .barSwitchKnob svg { transition: none; }
+    .barSwitchTrack, .barSwitchKnob { transition: none; }
   }
+
+  .deleteAll, .clearColumn {
+    border: 1px solid $ss-line;
+    background: transparent;
+    @include label_text($ss-muted);
+    padding: 8px 12px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) { color: $ss-danger; border-color: $ss-danger; }
+    &:disabled { opacity: 0.4; cursor: default; }
+  }
+
+  .clearColumn { padding: 4px 8px; font-size: 10px; }
 
   // Laid out for landscape laptops and tablets (~1024–1440 px); phones are out of scope
   .board {
@@ -111,41 +161,70 @@
   }
 
   .column {
-    background: rgba(255, 255, 255, 0.5);
+    background: $ss-column;
+    border-top: 3px solid $ss-pending;
     padding: 12px;
     min-height: 60vh;
+    outline: 2px dashed transparent;
+    outline-offset: -2px;
+    transition: outline-color 0.1s, opacity 0.1s;
 
-    &.wip { background: rgba(255, 255, 255, 0.9); }
+    &.wip { border-top-color: $ss-wip; }
+    &.done { border-top-color: $ss-done; }
+    &.dropTarget { outline-color: $ss-wip; }
+    &.noDrop { opacity: 0.5; }
+  }
+
+  .columnHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
   }
 
   h2 {
-    @include label_text;
+    @include label_text($ss-text);
     font-size: 14px;
-    margin: 4px 0 12px;
+    margin: 4px 0;
 
-    .count { color: $medium-grey; margin-left: 6px; }
+    .count { color: $ss-muted; margin-left: 6px; }
   }
 
-  .orderList { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .orderList { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
 
   .orderCard {
-    background: white;
+    background: $ss-card;
+    border-left: 3px solid $ss-pending;
     padding: 14px 16px;
-    @include drop-shadow-light;
+
+    &[draggable] { cursor: grab; }
   }
 
-  .done .orderCard { opacity: 0.7; }
+  .wip .orderCard { border-left-color: $ss-wip; }
+  .done .orderCard { border-left-color: $ss-done; opacity: 0.6; }
 
   .orderMeta {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
     gap: 8px;
     margin-bottom: 8px;
   }
 
-  .orderTag { @include label_text; }
-  .orderTime { @include label_text($medium-grey); text-transform: none; white-space: nowrap; }
-  .orderDrinks { list-style: none; padding: 0; margin: 0; @include larg_ul_text; }
+  .orderTag { @include label_text($ss-text); }
+  .orderTime { @include label_text($ss-muted); text-transform: none; white-space: nowrap; margin-left: auto; }
+  .orderDrinks { list-style: none; padding: 0; margin: 0; @include larg_ul_text($ss-text); }
+
+  .deleteOrder {
+    border: none;
+    background: none;
+    color: $ss-muted;
+    font-size: 20px;
+    line-height: 16px;
+    padding: 0 2px;
+    cursor: pointer;
+
+    &:hover { color: $ss-danger; }
+  }
 
   .orderActions {
     display: flex;
@@ -155,25 +234,25 @@
 
     button {
       padding: 8px 16px;
-      border: 1px solid $medium-grey;
-      background: white;
-      @include label_text;
+      border: 1px solid $ss-line;
+      background: transparent;
+      @include label_text($ss-text);
       cursor: pointer;
 
-      &.primary { background: $dark-grey; color: $light-grey; border-color: $dark-grey; }
+      &.primary { background: $ss-text; color: $dark-grey; border-color: $ss-text; }
       &:disabled { opacity: 0.35; cursor: default; }
     }
   }
 
-  .emptyWip { @include simple_text($medium-grey); margin-top: 24px; text-align: center; }
+  .emptyWip { @include simple_text($ss-muted); margin-top: 24px; text-align: center; }
 
-  // Readable from a step away
+  // The recipe of the drink being mixed: readable from a step away
   .wipRecipes {
     list-style: none;
     padding: 0;
     margin: 20px 0 0;
 
-    > li { border-top: 1px solid $medium-grey; }
+    > li { border-top: 1px solid $ss-line; }
 
     > li > button {
       width: 100%;
@@ -182,12 +261,12 @@
       background: none;
       text-align: left;
       @include secondary_headline;
+      color: $ss-muted;
       font-size: 26px;
-      color: $medium-grey;
       cursor: pointer;
     }
 
-    > li.open > button { color: $dark-grey; cursor: default; }
+    > li.open > button { color: $ss-text; cursor: default; }
   }
 
   .recipeBody { padding: 0 4px 20px; }
@@ -205,14 +284,14 @@
       font-family: 'Raleway_Medium';
       font-size: 22px;
       line-height: 30px;
-      color: $dark-grey;
+      color: $ss-text;
     }
 
-    .amount { font-family: 'Raleway_Bold'; text-align: right; }
+    .amount { font-family: 'Raleway_Bold'; text-align: right; color: $ss-wip; }
   }
 
   .recipeGlass {
-    @include larg_ul_text;
+    @include larg_ul_text($ss-text);
     margin-bottom: 12px;
 
     span { font-family: 'Raleway_Bold'; }
@@ -222,69 +301,8 @@
     font-family: 'Raleway_Medium';
     font-size: 20px;
     line-height: 32px;
-    color: $dark-grey;
+    color: $ss-text;
 
     span { font-family: 'Raleway_Bold'; }
-  }
-
-  .toolbar .barSwitch { margin-left: auto; }
-
-  .deleteAll, .clearColumn {
-    border: 1px solid $medium-grey;
-    background: transparent;
-    @include label_text($medium-grey);
-    padding: 8px 12px;
-    cursor: pointer;
-
-    &:hover:not(:disabled) { color: #B00020; border-color: #B00020; }
-    &:disabled { opacity: 0.4; cursor: default; }
-  }
-
-  .clearColumn { padding: 4px 8px; font-size: 10px; }
-
-  .columnHeader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
-
-    h2 { margin: 4px 0; }
-  }
-
-  .orderMeta { align-items: center; }
-  .orderTime { margin-left: auto; }
-
-  .deleteOrder {
-    border: none;
-    background: none;
-    color: $medium-grey;
-    font-size: 20px;
-    line-height: 16px;
-    padding: 0 2px;
-    cursor: pointer;
-
-    &:hover { color: #B00020; }
-  }
-
-  .orderCard[draggable] { cursor: grab; }
-
-  .column { transition: outline-color 0.1s, opacity 0.1s; outline: 2px dashed transparent; outline-offset: -2px; }
-  .column.dropTarget { outline-color: #2E7D32; }
-  .column.noDrop { opacity: 0.5; }
-
-  .serviceLanguage {
-    display: flex;
-    gap: 4px;
-
-    button {
-      border: none;
-      background: none;
-      padding: 4px 6px;
-      @include nav_item_text($medium-grey);
-      font-size: 16px;
-      cursor: pointer;
-
-      &.active { color: $dark-grey; }
-    }
   }
 }
