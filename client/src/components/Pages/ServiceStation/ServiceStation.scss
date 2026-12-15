@@ -292,18 +292,33 @@ $ss-danger: #E57373;
     > li.open > button { color: white; font-size: 40px; padding: 18px 0 14px; cursor: default; }
   }
 
-  .recipeBody { padding: 0 4px 20px; }
+  // Like the recipe on the Bar Menu: ingredients left, instructions right of them
+  .wipRecipes > li.open { container-type: inline-size; }
+  .recipeBody {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+    padding: 0 4px 20px;
+  }
+  // Too narrow side by side (tablet): instructions below
+  @container (max-width: 520px) {
+    .recipeBody { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  }
 
+  // One grid for all lines, so the amount column is as wide as the longest amount ("3 dashes")
   .recipeLines {
     list-style: none;
     padding: 0;
     margin: 0 0 16px;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    column-gap: 12px;
+    row-gap: 12px;
 
     li {
-      display: grid;
-      grid-template-columns: 110px 1fr;
-      gap: 12px;
-      padding: 6px 0;
+      display: contents;
       font-family: 'Raleway_Light';
       font-weight: 300;
       font-size: 22px;
@@ -311,17 +326,7 @@ $ss-danger: #E57373;
       color: $ss-text;
     }
 
-    .amount { font-weight: 600; text-align: right; }
-  }
-
-  .recipeGlass {
-    font-family: 'Raleway_Light';
-    font-weight: 300;
-    font-size: 20px;
-    color: $ss-text;
-    margin-bottom: 12px;
-
-    span { font-weight: 600; }
+    .amount { font-weight: 600; text-align: right; white-space: nowrap; }
   }
 
   .recipeInstructions {

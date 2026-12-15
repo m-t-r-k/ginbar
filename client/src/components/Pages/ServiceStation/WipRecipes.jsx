@@ -3,7 +3,7 @@ import { displayRecipe } from "../../../menuLanguage/displayRecipe";
 import { highlightKeyWord } from "../../../menuLanguage/highlightKeyWord";
 import { recipeById } from "../../../ordering/rules";
 
-const RecipeBody = ({ recipe, language, text }) => {
+const RecipeBody = ({ recipe, language }) => {
   const shown = displayRecipe(recipe, language);
   return (
     <div className="recipeBody">
@@ -15,7 +15,6 @@ const RecipeBody = ({ recipe, language, text }) => {
           </li>
         ))}
       </ul>
-      {shown.glassware && <p className="recipeGlass"><span>{text.glass}:</span> {shown.glassware}</p>}
       <p className="recipeInstructions">{highlightKeyWord(shown.instructions)}</p>
     </div>
   );
@@ -35,7 +34,7 @@ const WipRecipes = ({ order, language, text }) => {
             <button type="button" aria-expanded={open} onClick={() => setOpenIndex(index)}>
               {item.quantity}× {recipe?.title ?? text.unknownRecipe(item.recipeId)}
             </button>
-            {open && recipe && <RecipeBody recipe={recipe} language={language} text={text} />}
+            {open && recipe && <RecipeBody recipe={recipe} language={language} />}
           </li>
         );
       })}
