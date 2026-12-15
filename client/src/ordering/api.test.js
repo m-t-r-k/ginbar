@@ -134,3 +134,77 @@ describe('placing an order', () => {
     expect((await call('GET', '/api/orders')).status).toBe(401);
   });
 });
+
+describe('moving an order on the board', () => {
+  const setupWithOrders = async (count = 2) => {
+    const ctx = setup();
+    await ctx.openBar();
+    const ids = [];
+    for (let i = 0; i < count; i++) {
+      ids.push((await (await ctx.order({ items: [{ recipeId: ACTIVE_ID, quantity: 1 }] })).json()).id);
+    }
+    const move = (id, from, to, pin = PIN) => ctx.call('PATCH', `/api/orders/${id}`, { body: { from, to }, pin });
+    const statusOf = async (id) => (await ctx.allOrders()).find(o => o.id === id)?.status;
+    return { ...ctx, ids, move, statusOf };
+  };
+
+  it('follows Pending → WIP → Done and back again', async () => {
+    const { ids: [id], move, statusOf } = await setupWithOrders(1);
+    const res = await move(id, 'pending', 'wip');
+    expect(res.status).toBe(200);
+    expect((await res.json()).status).toBe('wip');
+    expect((await move(id, 'wip', 'pending')).status).toBe(200);
+    expect(await statusOf(id)).toBe('pending');
+    await move(id, 'pending', 'wip');
+    expect((await move(id, 'wip', 'done')).status).toBe(200);
+    expect(await statusOf(id)).toBe('done');
+    expect((await move(id, 'done', 'wip')).status).toBe(200);
+    expect(await statusOf(id)).toBe('wip');
+  });
+
+  it.each([
+    ['pending', 'done'],
+    ['done', 'pending'],
+    ['pending', 'pending'],
+    ['wip', 'served'],
+  ])('refuses the move %s → %s', async (from, to) => {
+    const { ids: [id], move, statusOf } = await setupWithOrders(1);
+    if (from !== 'pending') await move(id, 'pending', 'wip');
+    if (from === 'done') await move(id, 'wip', 'done');
+    const res = await move(id, from, to);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'invalid_move' });
+    expect(await statusOf(id)).toBe(from);
+  });
+
+  it('allows only one order in WIP', async () => {
+    const { ids: [first, second], move, statusOf } = await setupWithOrders(2);
+    await move(first, 'pending', 'wip');
+    const res = await move(second, 'pending', 'wip');
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'wip_taken' });
+    expect(await statusOf(second)).toBe('pending');
+    await move(first, 'wip', 'done');
+    expect((await move(second, 'pending', 'wip')).status).toBe(200);
+  });
+
+  it('lets the first click win when two devices move the same order', async () => {
+    const { ids: [id], move, statusOf } = await setupWithOrders(1);
+    await move(id, 'pending', 'wip');
+    const late = await move(id, 'pending', 'wip');
+    expect(late.status).toBe(409);
+    expect(await late.json()).toEqual({ error: 'stale' });
+    expect(await statusOf(id)).toBe('wip');
+  });
+
+  it('answers 404 for an order that no longer exists', async () => {
+    const { move } = await setupWithOrders(0);
+    expect((await move('nope', 'pending', 'wip')).status).toBe(404);
+  });
+
+  it('requires the PIN', async () => {
+    const { ids: [id], move, statusOf } = await setupWithOrders(1);
+    expect((await move(id, 'pending', 'wip', '0000')).status).toBe(401);
+    expect(await statusOf(id)).toBe('pending');
+  });
+});

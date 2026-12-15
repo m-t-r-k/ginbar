@@ -1,23 +1,15 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import './ServiceStation.scss';
-import { checkPin, fetchBarState, fetchOrders, setBarOpen, storedPin, storePin } from "../../../ordering/client";
+import { checkPin, fetchBarState, fetchOrders, moveOrder, setBarOpen, storedPin, storePin } from "../../../ordering/client";
+import { boardColumns, canStart, timeLabel } from "../../../ordering/board";
+import { serviceText } from "../../../ordering/serviceText";
 import RecipesData from "../../../data/cocktail-recipes.json";
 
-const POLL_MS = 4000;
-const titleOf = (recipeId) => RecipesData.find(recipe => recipe.id === recipeId)?.title ?? `Unknown recipe #${recipeId}`;
-
-const OrderCard = ({ order }) => (
-  <li className="orderCard">
-    {order.tag && <div className="orderTag">{order.tag}</div>}
-    <ul className="orderDrinks">
-      {order.items.map(item => <li key={item.recipeId}>{item.quantity}× {titleOf(item.recipeId)}</li>)}
-    </ul>
-    {order.note && <div className="orderNote">{order.note}</div>}
-  </li>
-);
-
 // Barkeeper View (GLOSSARY): operator page on the live site, PIN-protected, not linked anywhere
-const PinGate = ({ onUnlock }) => {
+const POLL_MS = 4000;
+const recipeById = (recipeId) => RecipesData.find(recipe => recipe.id === recipeId);
+
+const PinGate = ({ text, onUnlock }) => {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
 
@@ -29,16 +21,16 @@ const PinGate = ({ onUnlock }) => {
         storePin(pin);
         onUnlock(pin);
       } else {
-        setError('Wrong PIN');
+        setError(text.wrongPin);
       }
     } catch {
-      setError('Server not reachable');
+      setError(text.unreachable);
     }
   };
 
   return (
     <form className="pinGate" onSubmit={submit}>
-      <h1>Service Station</h1>
+      <h1>{text.title}</h1>
       <input
         type="password"
         inputMode="numeric"
@@ -50,47 +42,67 @@ const PinGate = ({ onUnlock }) => {
         onChange={event => setPin(event.target.value.replace(/\D/g, ''))}
         autoFocus
       />
-      <button type="submit" disabled={pin.length !== 4}>Unlock</button>
+      <button type="submit" disabled={pin.length !== 4}>{text.unlock}</button>
       {error && <p className="error" role="alert">{error}</p>}
     </form>
   );
 };
 
+const OrderCard = ({ order, text, actions }) => (
+  <li className="orderCard">
+    <div className="orderMeta">
+      <span className="orderTag">{order.tag}</span>
+      <span className="orderTime">{timeLabel(order.createdAt)}</span>
+    </div>
+    <ul className="orderDrinks">
+      {order.items.map(item => (
+        <li key={item.recipeId}>{item.quantity}× {recipeById(item.recipeId)?.title ?? text.unknownRecipe(item.recipeId)}</li>
+      ))}
+    </ul>
+    {order.note && <div className="orderNote">{order.note}</div>}
+    <div className="orderActions">
+      {actions.map(action => (
+        <button key={action.label} type="button" className={action.primary ? 'primary' : ''} disabled={action.disabled} onClick={action.onClick}>
+          {action.label}
+        </button>
+      ))}
+    </div>
+  </li>
+);
+
 const ServiceStation = () => {
+  const text = serviceText('en');
   const [pin, setPin] = useState(storedPin);
   const [unlocked, setUnlocked] = useState(false);
   const [barOpen, setBarOpenState] = useState(null);
   const [error, setError] = useState('');
   const [orders, setOrders] = useState([]);
 
+  const lock = useCallback(() => { storePin(''); setPin(''); setUnlocked(false); }, []);
+
   // A stored PIN may be outdated (PIN changed in Netlify): check it once before trusting it
   useEffect(() => {
-    if (!pin) return;
+    if (!pin || unlocked) return;
     checkPin(pin)
-      .then(ok => {
-        if (ok) setUnlocked(true);
-        else { storePin(''); setPin(''); }
-      })
-      .catch(() => setError('Server not reachable'));
-  }, [pin]);
+      .then(ok => (ok ? setUnlocked(true) : lock()))
+      .catch(() => setError(text.unreachable));
+  }, [pin, unlocked, lock, text.unreachable]);
 
   useEffect(() => {
     if (unlocked) fetchBarState().then(({ open }) => setBarOpenState(open));
   }, [unlocked]);
 
-  const lock = () => { storePin(''); setPin(''); setUnlocked(false); };
+  const refresh = useCallback(() => fetchOrders(pin)
+    .then(setOrders)
+    .catch(e => { if (e.message === 'unauthorized') lock(); }), [pin, lock]);
 
-  // Polling instead of push (ADR 0002)
+  // Polling instead of push (ADR 0002); also keeps the "+x min" labels current
   useEffect(() => {
     if (!unlocked) return undefined;
-    let stopped = false;
-    const poll = () => fetchOrders(pin)
-      .then(list => { if (!stopped) setOrders(list); })
-      .catch(e => { if (e.message === 'unauthorized') lock(); });
-    poll();
-    const timer = setInterval(poll, POLL_MS);
-    return () => { stopped = true; clearInterval(timer); };
-  }, [unlocked, pin]);
+    refresh();
+    const timer = setInterval(refresh, POLL_MS);
+    return () => clearInterval(timer);
+  }, [unlocked, refresh]);
 
   const toggleBar = async () => {
     setError('');
@@ -99,33 +111,64 @@ const ServiceStation = () => {
       setBarOpenState(open);
     } catch (e) {
       if (e.message === 'unauthorized') lock();
-      else setError('Could not change the bar state');
+      else setError(text.barToggleFailed);
     }
+  };
+
+  const move = async (order, to) => {
+    setError('');
+    try {
+      const result = await moveOrder(order.id, order.status, to, pin);
+      if (result.error) setError(text.moveErrors[result.error] ?? text.moveErrors.failed);
+    } catch (e) {
+      if (e.message === 'unauthorized') return lock();
+      setError(text.moveErrors.failed);
+    }
+    return refresh();
   };
 
   if (!unlocked) {
     return (
       <section id="service_station">
-        <PinGate onUnlock={(p) => { setPin(p); setUnlocked(true); }} />
+        <PinGate text={text} onUnlock={(p) => { setPin(p); setUnlocked(true); }} />
         {error && <p className="error" role="alert">{error}</p>}
       </section>
     );
   }
 
+  const columns = boardColumns(orders);
+  const startAllowed = canStart(orders);
+  const actionsFor = {
+    pending: (order) => [{ label: text.start, primary: true, disabled: !startAllowed, onClick: () => move(order, 'wip') }],
+    wip: (order) => [
+      { label: text.back, onClick: () => move(order, 'pending') },
+      { label: text.finish, primary: true, onClick: () => move(order, 'done') },
+    ],
+    done: (order) => [{ label: text.back, disabled: !startAllowed, onClick: () => move(order, 'wip') }],
+  };
+
   return (
     <section id="service_station">
       <div className="toolbar">
-        <h1>Service Station</h1>
+        <h1>{text.title}</h1>
         <label className={barOpen ? "barSwitch open" : "barSwitch"}>
           <input type="checkbox" checked={barOpen === true} disabled={barOpen === null} onChange={toggleBar} />
-          <span>{barOpen ? 'Bar open' : 'Bar closed'}</span>
+          <span>{barOpen ? text.barOpen : text.barClosed}</span>
         </label>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      <h2>Pending</h2>
-      <ul className="orderList">
-        {orders.filter(order => order.status === 'pending').map(order => <OrderCard key={order.id} order={order} />)}
-      </ul>
+      <div className="board">
+        {['pending', 'wip', 'done'].map(status => (
+          <div key={status} className={`column ${status}`}>
+            <h2>{text.columns[status]} <span className="count">{columns[status].length}</span></h2>
+            <ul className="orderList">
+              {columns[status].map(order => (
+                <OrderCard key={order.id} order={order} text={text} actions={actionsFor[status](order)} />
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </section>
   );
 };

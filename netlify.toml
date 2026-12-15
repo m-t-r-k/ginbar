@@ -10,5 +10,8 @@
 # BARKEEPER_PIN from client/.env)
 [dev]
   command = "npm start"
+  # Vite serves the app itself. Pointing dev at a folder without _redirects keeps a stale
+  # build/_redirects from rewriting Vite's module requests to index.html.
+  publish = "netlify"
   targetPort = 3000
   port = 8888

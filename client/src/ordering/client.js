@@ -52,3 +52,13 @@ export const fetchOrders = async (pin) => {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 };
+
+// Resolves to the moved order, or { error } ('stale' | 'wip_taken' | 'invalid_move' | 'gone')
+export const moveOrder = async (id, from, to, pin) => {
+  const res = await request('PATCH', `/api/orders/${encodeURIComponent(id)}`, { body: { from, to }, pin });
+  if (res.status === 401) throw new Error('unauthorized');
+  if (res.status === 404) return { error: 'gone' };
+  if (res.status === 409) return res.json();
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};

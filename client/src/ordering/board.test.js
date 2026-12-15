@@ -1,0 +1,36 @@
+import { boardColumns, canStart, timeLabel } from './board';
+
+const at = (h, m) => new Date(2026, 11, 15, h, m).toISOString();
+const order = (id, status, createdAt) => ({ id, status, createdAt, items: [] });
+
+describe('board columns', () => {
+  const orders = [
+    order('late', 'pending', at(20, 30)),
+    order('early', 'pending', at(20, 0)),
+    order('served-first', 'done', at(19, 0)),
+    order('served-last', 'done', at(19, 30)),
+    order('mixing', 'wip', at(20, 10)),
+  ];
+
+  it('shows Pending oldest first and Done newest first', () => {
+    const { pending, wip, done } = boardColumns(orders);
+    expect(pending.map(o => o.id)).toEqual(['early', 'late']);
+    expect(wip.map(o => o.id)).toEqual(['mixing']);
+    expect(done.map(o => o.id)).toEqual(['served-last', 'served-first']);
+  });
+
+  it('allows Start only while WIP is free', () => {
+    expect(canStart(orders)).toBe(false);
+    expect(canStart(orders.filter(o => o.status !== 'wip'))).toBe(true);
+    expect(canStart([])).toBe(true);
+  });
+});
+
+describe('time label', () => {
+  it('shows the order time and how long ago it was placed', () => {
+    const now = new Date(2026, 11, 15, 20, 20, 30);
+    expect(timeLabel(at(20, 14), now)).toBe('20:14 · +6 min');
+    expect(timeLabel(at(20, 20), now)).toBe('20:20 · +0 min');
+    expect(timeLabel(at(18, 5), now)).toBe('18:05 · +2 h 15 min');
+  });
+});

@@ -48,6 +48,25 @@ const parseOrder = (body) => {
   };
 };
 
+// Order Status moves the board allows (GLOSSARY: Order Status)
+const ALLOWED_MOVES = new Set(['pending>wip', 'wip>done', 'wip>pending', 'done>wip']);
+
+// ponytail: check-then-write without a lock; two devices within the same few ms could both win.
+// Fine for one bar; switch to Blobs' conditional writes (onlyIfMatch) if it ever matters.
+const moveOrder = async (store, id, body) => {
+  const { from, to } = body ?? {};
+  if (!ALLOWED_MOVES.has(`${from}>${to}`)) return json({ error: 'invalid_move' }, 409);
+  const order = await store.get(ORDER_PREFIX + id);
+  if (!order) return empty(404);
+  if (order.status !== from) return json({ error: 'stale' }, 409);
+  if (to === 'wip' && (await readAllOrders(store)).some(other => other.status === 'wip')) {
+    return json({ error: 'wip_taken' }, 409);
+  }
+  const moved = { ...order, status: to };
+  await store.set(ORDER_PREFIX + id, moved);
+  return json(moved);
+};
+
 const isBarOpen = async (store) => (await store.get(BAR_KEY))?.open === true;
 
 const readAllOrders = async (store) => {
@@ -59,6 +78,13 @@ export const handleRequest = async (request, { store, pin }) => {
   const { pathname } = new URL(request.url);
   const route = `${request.method} ${pathname.replace(/\/+$/, '')}`;
   const barkeeper = isBarkeeper(request, pin);
+  const orderId = pathname.match(/^\/api\/orders\/([^/]+)\/?$/)?.[1];
+
+  if (orderId) {
+    if (!barkeeper) return empty(401);
+    if (request.method === 'PATCH') return moveOrder(store, orderId, await readBody(request));
+    return empty(404);
+  }
 
   switch (route) {
     case 'GET /api/bar':

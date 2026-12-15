@@ -6,14 +6,21 @@ Spec: `../spec.md`
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Orders module: change status with the expected current status; allowed moves only pending→wip, wip→done, wip→pending, done→wip
-- [ ] Move to WIP rejected while another order is in WIP
-- [ ] Change rejected when the order is no longer in the expected status (first click wins) or no longer exists
-- [ ] Board with three columns, laid out for landscape screens about 1024–1440 px wide
-- [ ] Pure board logic: column sorting, button enablement, "time · Δt" label (Δt updates while the page is open)
-- [ ] Rejected moves show a short hint and refresh the board
-- [ ] Tests (in-memory store): every allowed and disallowed move, single-WIP rule, first click wins
-- [ ] Tests (pure logic): sorting, Start disabled while WIP taken, time label
-- [ ] Verified by hand with two browser windows at once
+- [x] Orders module: change status with the expected current status; allowed moves only pending→wip, wip→done, wip→pending, done→wip
+- [x] Move to WIP rejected while another order is in WIP
+- [x] Change rejected when the order is no longer in the expected status (first click wins) or no longer exists
+- [x] Board with three columns, laid out for landscape screens about 1024–1440 px wide
+- [x] Pure board logic: column sorting, button enablement, "time · Δt" label (Δt updates while the page is open)
+- [x] Rejected moves show a short hint and refresh the board
+- [x] Tests (in-memory store): every allowed and disallowed move, single-WIP rule, first click wins
+- [x] Tests (pure logic): sorting, Start disabled while WIP taken, time label
+- [x] Verified in headless Chrome (board at 1440×900 and 1024×768); "first click wins" covered by tests and curl
+- [ ] Operator: try two devices at once
+
+## Comments
+
+- The time label is language-neutral: "20:14 · +6 min".
+- Done → Back is also disabled while WIP is taken (it would move into WIP).
+- Barkeeper texts already live in `serviceText` (EN + DE); ticket 08 adds the switch.

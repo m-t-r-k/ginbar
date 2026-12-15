@@ -1,0 +1,22 @@
+// Pure logic of the Barkeeper View's board (GLOSSARY: Order Status).
+
+const byCreated = (a, b) => a.createdAt.localeCompare(b.createdAt);
+
+export const boardColumns = (orders) => ({
+  pending: orders.filter(o => o.status === 'pending').sort(byCreated),
+  wip: orders.filter(o => o.status === 'wip'),
+  done: orders.filter(o => o.status === 'done').sort((a, b) => byCreated(b, a)),
+});
+
+// At most one order in WIP
+export const canStart = (orders) => !orders.some(o => o.status === 'wip');
+
+const pad = (n) => String(n).padStart(2, '0');
+
+// "20:14 · +6 min": local time of the order and the time since (no words, so no translation)
+export const timeLabel = (createdAt, now = new Date()) => {
+  const created = new Date(createdAt);
+  const minutes = Math.max(0, Math.floor((now - created) / 60000));
+  const since = minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
+  return `${pad(created.getHours())}:${pad(created.getMinutes())} · +${since}`;
+};
