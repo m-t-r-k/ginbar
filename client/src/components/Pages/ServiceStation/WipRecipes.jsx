@@ -7,6 +7,7 @@ const RecipeBody = ({ recipe, language }) => {
   const shown = displayRecipe(recipe, language);
   return (
     <div className="recipeBody">
+      <div className="seperator" />
       <ul className="recipeLines">
         {[...shown.ingredients, ...shown.garnish].map((line, i) => (
           <li key={i}>
