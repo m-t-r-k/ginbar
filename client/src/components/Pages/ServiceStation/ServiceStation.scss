@@ -43,8 +43,61 @@
     @include larg_ul_text($medium-grey);
     cursor: pointer;
 
-    input { width: 24px; height: 24px; cursor: pointer; }
+    // The real checkbox stays for keyboard and screen readers, but is invisible
+    input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
     &.open { color: #2E7D32; }
+    &:has(input:disabled) { opacity: 0.5; cursor: default; }
+  }
+
+  // Slide switch: dark track with a grey glass when closed; green track, knob right, green glass when open
+  .barSwitchTrack {
+    position: relative;
+    width: 72px;
+    height: 38px;
+    border-radius: 19px;
+    background: $dark-grey;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .barSwitch.open .barSwitchTrack {
+    background: #2E7D32;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25), 0 0 14px rgba(46, 125, 50, 0.45);
+  }
+  .barSwitch.open .barSwitchKnob { transform: translateX(34px); }
+  .barSwitch.open .barSwitchKnob svg { stroke: #2E7D32; }
+
+  .barSwitchKnob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); // a little overshoot
+
+    svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: $medium-grey;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.3s ease;
+    }
+  }
+
+  .barSwitch input:focus-visible + .barSwitchTrack { outline: 2px solid #1E6FB8; outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .barSwitchTrack, .barSwitchKnob, .barSwitchKnob svg { transition: none; }
   }
 
   // Laid out for landscape laptops and tablets (~1024–1440 px); phones are out of scope

@@ -161,7 +161,12 @@ const ServiceStation = () => {
         <h1>{text.title}</h1>
         <LanguageSwitch language={language} onChange={setLanguage} />
         <label className={barOpen ? "barSwitch open" : "barSwitch"}>
-          <input type="checkbox" checked={barOpen === true} disabled={barOpen === null} onChange={toggleBar} />
+          <input type="checkbox" role="switch" checked={barOpen === true} disabled={barOpen === null} onChange={toggleBar} />
+          <span className="barSwitchTrack" aria-hidden="true">
+            <span className="barSwitchKnob">
+              <svg viewBox="0 0 24 24"><path d="M4 4h16l-8 9zM12 13v7M8 20h8M15 4l3-3" /></svg>
+            </span>
+          </span>
           <span>{barOpen ? text.barOpen : text.barClosed}</span>
         </label>
         <button type="button" className="deleteAll" disabled={orders.length === 0}
