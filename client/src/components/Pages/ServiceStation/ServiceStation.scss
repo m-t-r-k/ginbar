@@ -259,6 +259,9 @@ $ss-danger: #E57373;
     }
   }
 
+  // "2×" in front of a drink: set back, the drink name is what counts
+  .quantity { color: $ss-muted; }
+
   .emptyWip { @include simple_text($ss-muted); margin-top: 24px; text-align: center; }
 
   // The recipe of the drink being mixed: readable from a step away
@@ -297,13 +300,13 @@ $ss-danger: #E57373;
   .recipeBody {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 32px;
+    gap: 64px;
     align-items: start;
     padding: 0 4px 20px;
   }
   // Too narrow side by side (tablet): instructions below
   @container (max-width: 520px) {
-    .recipeBody { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .recipeBody { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .recipeBody .recipeInstructions { padding-top: 0; }
   }
 

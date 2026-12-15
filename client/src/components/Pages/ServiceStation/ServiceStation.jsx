@@ -19,7 +19,7 @@ const OrderCard = ({ order, text, actions, onDelete, onDragStart, onDragEnd }) =
     </div>
     <ul className="orderDrinks">
       {order.items.map(item => (
-        <li key={item.recipeId}>{item.quantity}× {recipeById(item.recipeId)?.title ?? text.unknownRecipe(item.recipeId)}</li>
+        <li key={item.recipeId}><span className="quantity">{item.quantity}×</span> {recipeById(item.recipeId)?.title ?? text.unknownRecipe(item.recipeId)}</li>
       ))}
     </ul>
     <div className="orderActions">

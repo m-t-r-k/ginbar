@@ -32,7 +32,7 @@ const WipRecipes = ({ order, language, text }) => {
         return (
           <li key={item.recipeId} className={open ? 'open' : ''}>
             <button type="button" aria-expanded={open} onClick={() => setOpenIndex(index)}>
-              {item.quantity}× {recipe?.title ?? text.unknownRecipe(item.recipeId)}
+              <span className="quantity">{item.quantity}×</span> {recipe?.title ?? text.unknownRecipe(item.recipeId)}
             </button>
             {open && recipe && <RecipeBody recipe={recipe} language={language} />}
           </li>
