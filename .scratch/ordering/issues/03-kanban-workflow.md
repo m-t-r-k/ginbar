@@ -24,3 +24,4 @@ Spec: `../spec.md`
 - The time label is language-neutral: "20:14 · +6 min".
 - Done → Back is also disabled while WIP is taken (it would move into WIP).
 - Barkeeper texts already live in `serviceText` (EN + DE); ticket 08 adds the switch.
+- Review fix: moves and the single-WIP rule now use conditional Blobs writes plus a WIP lock. Verified with unit tests and sequentially against local Blobs (netlify dev). The local emulator is not atomic (10-round race: 7/10 and 6/10), so the concurrent case is still open: run the race script against a deploy preview.

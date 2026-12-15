@@ -13,3 +13,4 @@ Ordering is the first feature that needs a live backend, because the site is oth
 - New orders appear with a delay of a few seconds. Switch to a realtime service if that delay becomes a real annoyance.
 - The Barkeeper View is protected by a single 4-digit PIN. A bot could guess it, but the worst it could do is open or close the bar or tick off orders, which is an accepted risk.
 - Blobs survive redeploys, so past orders stay stored and can feed statistics later.
+- "At most one order in WIP" and "first click wins" rely on the Blobs' conditional writes, which the hosted service applies atomically. The local Blobs emulator of the Netlify CLI checks and writes in separate steps, so simultaneous clicks can both win locally; that race can only be checked against a real deploy.
