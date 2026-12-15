@@ -4,51 +4,12 @@ import { checkPin, deleteOrders, fetchBarState, fetchOrders, moveOrder, setBarOp
 import { boardColumns, canMove, canStart, hasNewOrders, timeLabel } from "../../../ordering/board";
 import { keepScreenOn, playNewOrderSound, unlockSound } from "../../../ordering/attention";
 import { serviceText } from "../../../ordering/serviceText";
-import RecipesData from "../../../data/cocktail-recipes.json";
+import { ORDER_STATUSES, recipeById } from "../../../ordering/rules";
 import WipRecipes from "./WipRecipes";
+import PinGate from "./PinGate";
 
 // Barkeeper View (GLOSSARY): operator page on the live site, PIN-protected, not linked anywhere
 const POLL_MS = 4000;
-const recipeById = (recipeId) => RecipesData.find(recipe => recipe.id === recipeId);
-
-const PinGate = ({ text, onUnlock }) => {
-  const [pin, setPin] = useState('');
-  const [error, setError] = useState('');
-
-  const submit = async (event) => {
-    event.preventDefault();
-    setError('');
-    try {
-      if (await checkPin(pin)) {
-        storePin(pin);
-        onUnlock(pin);
-      } else {
-        setError(text.wrongPin);
-      }
-    } catch {
-      setError(text.unreachable);
-    }
-  };
-
-  return (
-    <form className="pinGate" onSubmit={submit}>
-      <h1>{text.title}</h1>
-      <input
-        type="password"
-        inputMode="numeric"
-        autoComplete="current-password"
-        maxLength={4}
-        placeholder="PIN"
-        aria-label="PIN"
-        value={pin}
-        onChange={event => setPin(event.target.value.replace(/\D/g, ''))}
-        autoFocus
-      />
-      <button type="submit" disabled={pin.length !== 4}>{text.unlock}</button>
-      {error && <p className="error" role="alert">{error}</p>}
-    </form>
-  );
-};
 
 const OrderCard = ({ order, text, actions, onDelete, onDragStart, onDragEnd }) => (
   <li className="orderCard" draggable onDragStart={onDragStart} onDragEnd={onDragEnd}>
@@ -205,7 +166,7 @@ const ServiceStation = () => {
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="board">
-        {['pending', 'wip', 'done'].map(status => (
+        {ORDER_STATUSES.map(status => (
           <div
             key={status}
             className={`column ${status}${dragging ? (canMove(dragging, status, orders) ? ' dropTarget' : ' noDrop') : ''}`}

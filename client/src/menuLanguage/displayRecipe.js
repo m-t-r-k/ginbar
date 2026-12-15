@@ -50,6 +50,7 @@ export const displayRecipe = (recipe, menuLanguage) => {
     title: recipe.title,
     ingredients: (recipe.ingredients || []).map(toLine),
     garnish: (recipe.garnish || []).map(toLine),
+    glassware: german ? germanGlassware(recipe.glassware) : recipe.glassware,
     instructions: german ? recipe.instructionsDe : recipe.instructions,
   };
 };

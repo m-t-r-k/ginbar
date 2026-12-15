@@ -1,15 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import './MyOrders.scss';
-import RecipesData from '../../data/cocktail-recipes.json';
 import { useMenuLanguage } from '../../menuLanguage/MenuLanguageContext';
 import { uiText } from '../../menuLanguage/uiText';
 import { fetchOrderStatus } from '../../ordering/client';
 import { keepOnly, readMyOrders } from '../../ordering/myOrders';
-import { timeLabel } from '../../ordering/board';
+import { clockTime } from '../../ordering/board';
+import { ORDER_STATUSES, recipeById } from '../../ordering/rules';
 
 const POLL_MS = 5000;
-const STEPS = ['pending', 'wip', 'done'];
-const titleOf = (recipeId) => RecipesData.find(recipe => recipe.id === recipeId)?.title ?? `#${recipeId}`;
+const titleOf = (recipeId) => recipeById(recipeId)?.title ?? `#${recipeId}`;
 
 // Order Status of the orders sent from this device (last 12 hours). On trial (spec: ordering).
 // `version` changes whenever this device places an order.
@@ -28,8 +27,8 @@ const MyOrders = ({ version }) => {
         if (stopped) return;
         keepOnly(found.map(order => order.id));
         setOrders(found);
-        // Poll only while something is still on its way
-        if (found.some(order => order.status !== 'done')) timer = setTimeout(poll, POLL_MS);
+        // Poll while anything is listed, so deleted orders vanish and an undone Done shows up again
+        if (found.length > 0) timer = setTimeout(poll, POLL_MS);
       } catch {
         if (!stopped) timer = setTimeout(poll, POLL_MS);
       }
@@ -47,14 +46,14 @@ const MyOrders = ({ version }) => {
         {orders.map(order => (
           <li key={order.id} className={`myOrder ${order.status}`}>
             <div className="myOrderHead">
-              <span>{order.tag ? `${order.tag} · ` : ''}{timeLabel(order.createdAt).split(' · ')[0]}</span>
+              <span>{order.tag ? `${order.tag} · ` : ''}{clockTime(order.createdAt)}</span>
               <span className="myOrderStatus">{text.orderStatus[order.status]}</span>
             </div>
             <div className="myOrderDrinks">
               {order.items.map(item => `${item.quantity}× ${titleOf(item.recipeId)}`).join(', ')}
             </div>
             <ol className="myOrderSteps" aria-hidden="true">
-              {STEPS.map((step, i) => <li key={step} className={i <= STEPS.indexOf(order.status) ? 'reached' : ''} />)}
+              {ORDER_STATUSES.map((step, i) => <li key={step} className={i <= ORDER_STATUSES.indexOf(order.status) ? 'reached' : ''} />)}
             </ol>
           </li>
         ))}

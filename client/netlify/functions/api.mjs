@@ -7,7 +7,12 @@ const blobsStore = () => {
   const store = getStore({ name: 'ordering', consistency: 'strong' });
   return {
     get: (key) => store.get(key, { type: 'json' }),
-    set: (key, value) => store.setJSON(key, value),
+    getEntry: async (key) => {
+      const entry = await store.getWithMetadata(key, { type: 'json' });
+      return entry && { value: entry.data, etag: entry.etag };
+    },
+    // Conditional writes (onlyIfMatch / onlyIfNew) report whether they actually wrote
+    set: async (key, value, conditions = {}) => (await store.setJSON(key, value, conditions)).modified,
     delete: (key) => store.delete(key),
     list: async (prefix) => (await store.list({ prefix })).blobs.map(blob => blob.key),
   };

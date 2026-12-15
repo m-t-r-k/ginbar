@@ -1,11 +1,10 @@
 import React, { useState } from "react";
-import RecipesData from "../../../data/cocktail-recipes.json";
-import { displayRecipe, germanGlassware } from "../../../menuLanguage/displayRecipe";
-import { highlightKeyWord } from "../../BarMenuListItemDetail/BarMenuListItemDetail";
+import { displayRecipe } from "../../../menuLanguage/displayRecipe";
+import { highlightKeyWord } from "../../../menuLanguage/highlightKeyWord";
+import { recipeById } from "../../../ordering/rules";
 
 const RecipeBody = ({ recipe, language, text }) => {
   const shown = displayRecipe(recipe, language);
-  const glass = language === 'de' ? germanGlassware(recipe.glassware) : recipe.glassware;
   return (
     <div className="recipeBody">
       <ul className="recipeLines">
@@ -16,7 +15,7 @@ const RecipeBody = ({ recipe, language, text }) => {
           </li>
         ))}
       </ul>
-      {glass && <p className="recipeGlass"><span>{text.glass}:</span> {glass}</p>}
+      {shown.glassware && <p className="recipeGlass"><span>{text.glass}:</span> {shown.glassware}</p>}
       <p className="recipeInstructions">{highlightKeyWord(shown.instructions)}</p>
     </div>
   );
@@ -29,7 +28,7 @@ const WipRecipes = ({ order, language, text }) => {
   return (
     <ul className="wipRecipes">
       {order.items.map((item, index) => {
-        const recipe = RecipesData.find(r => r.id === item.recipeId);
+        const recipe = recipeById(item.recipeId);
         const open = index === openIndex;
         return (
           <li key={item.recipeId} className={open ? 'open' : ''}>

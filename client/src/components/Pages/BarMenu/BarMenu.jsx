@@ -8,6 +8,7 @@ import { fetchBarState } from "../../../ordering/client";
 import OrderCart from "../../OrderCart/OrderCart";
 import MyOrders from "../../MyOrders/MyOrders";
 import { rememberOrder } from "../../../ordering/myOrders";
+import { MAX_QUANTITY } from "../../../ordering/rules";
 
 const BarMenu = () => {
 	
@@ -18,7 +19,7 @@ const BarMenu = () => {
 
 	const addToCart = (recipeId) => setCart(current =>
 		current.some(item => item.recipeId === recipeId)
-			? current.map(item => item.recipeId === recipeId ? { ...item, quantity: Math.min(item.quantity + 1, 20) } : item)
+			? current.map(item => item.recipeId === recipeId ? { ...item, quantity: Math.min(item.quantity + 1, MAX_QUANTITY) } : item)
 			: [...current, { recipeId, quantity: 1 }]);
 
 	useEffect(() => {
@@ -41,8 +42,8 @@ const BarMenu = () => {
 
 			<MyOrders version={placedCount} />
 			<BarMenuList onAddToOrder={barOpen ? addToCart : undefined} />
-			{barOpen && <OrderCart cart={cart} setCart={setCart} onBarClosed={() => setBarOpen(false)}
-				onPlaced={(order) => { rememberOrder(order); setPlacedCount(n => n + 1); }} />}
+			<OrderCart barOpen={barOpen} cart={cart} setCart={setCart} onBarClosed={() => setBarOpen(false)}
+				onPlaced={(order) => { rememberOrder(order); setPlacedCount(n => n + 1); }} />
 		</section>
 	</MotionWrapper>
   )

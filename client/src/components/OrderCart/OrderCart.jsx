@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import './OrderCart.scss';
-import RecipesData from '../../data/cocktail-recipes.json';
 import { useMenuLanguage } from '../../menuLanguage/MenuLanguageContext';
 import { uiText } from '../../menuLanguage/uiText';
 import { placeOrder } from '../../ordering/client';
+import { MAX_NOTE, MAX_QUANTITY, MAX_TAG, recipeById } from '../../ordering/rules';
 
-const titleOf = (recipeId) => RecipesData.find(recipe => recipe.id === recipeId)?.title ?? `#${recipeId}`;
+const titleOf = (recipeId) => recipeById(recipeId)?.title ?? `#${recipeId}`;
 
 // The cart (list of { recipeId, quantity }) lives in the Bar Menu page; this is its bar and form.
-const OrderCart = ({ cart, setCart, onBarClosed, onPlaced }) => {
+// Stays mounted when the bar closes, so the "bar is closed" message can still be shown.
+const OrderCart = ({ barOpen, cart, setCart, onBarClosed, onPlaced }) => {
   const { menuLanguage } = useMenuLanguage();
   const text = uiText(menuLanguage);
   const [formOpen, setFormOpen] = useState(false);
@@ -60,14 +61,14 @@ const OrderCart = ({ cart, setCart, onBarClosed, onPlaced }) => {
     <>
       {message && <div className="orderMessage" role="status">{message}</div>}
 
-      {count > 0 && !formOpen && (
+      {barOpen && count > 0 && !formOpen && (
         <button type="button" className="orderBar" onClick={() => setFormOpen(true)}>
           <span>{text.orderBar(count)}</span>
           <span className="orderBarAction">{text.orderButton}</span>
         </button>
       )}
 
-      {formOpen && (
+      {barOpen && formOpen && (
         <div className="orderOverlay" onClick={() => setFormOpen(false)}>
           <form className="orderForm" onSubmit={send} onClick={event => event.stopPropagation()}>
             <div className="orderFormHeader">
@@ -81,18 +82,18 @@ const OrderCart = ({ cart, setCart, onBarClosed, onPlaced }) => {
                   <span className="orderQuantity">
                     <button type="button" aria-label={text.orderDecrease} onClick={() => changeQuantity(item.recipeId, -1)}>−</button>
                     <span>{item.quantity}</span>
-                    <button type="button" aria-label={text.orderIncrease} disabled={item.quantity >= 20} onClick={() => changeQuantity(item.recipeId, 1)}>+</button>
+                    <button type="button" aria-label={text.orderIncrease} disabled={item.quantity >= MAX_QUANTITY} onClick={() => changeQuantity(item.recipeId, 1)}>+</button>
                   </span>
                 </li>
               ))}
             </ul>
             <label>
               <span>{text.orderTag}</span>
-              <input type="text" maxLength={40} value={tag} onChange={event => setTag(event.target.value)} />
+              <input type="text" maxLength={MAX_TAG} value={tag} onChange={event => setTag(event.target.value)} />
             </label>
             <label>
               <span>{text.orderNote}</span>
-              <input type="text" maxLength={200} placeholder={text.orderNotePlaceholder} value={note} onChange={event => setNote(event.target.value)} />
+              <input type="text" maxLength={MAX_NOTE} placeholder={text.orderNotePlaceholder} value={note} onChange={event => setNote(event.target.value)} />
             </label>
             <button type="submit" className="orderSend" disabled={sending}>{text.orderSend}</button>
           </form>

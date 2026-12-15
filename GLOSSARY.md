@@ -57,7 +57,7 @@ Where an order stands: **Pending** (placed, not started), **WIP** (being mixed; 
 _Avoid_: Erledigt, open/closed
 
 **Barkeeper View**:
-The page where the operator sees incoming orders live and works through them. It has its own Language Switch and opens in English.
+The page where the operator sees incoming orders live and works through them. It has its own Language Switch and opens in English. Its page title and address are **Service Station** (`/service-station/`); in conversation and code both names mean this page.
 _Avoid_: Admin, dashboard, kitchen display
 
 **Recipe Editor**:

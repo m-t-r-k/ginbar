@@ -1,4 +1,5 @@
 // Pure logic of the Barkeeper View's board (GLOSSARY: Order Status).
+import { isAllowedMove } from './rules';
 
 const byCreated = (a, b) => a.createdAt.localeCompare(b.createdAt);
 
@@ -11,19 +12,24 @@ export const boardColumns = (orders) => ({
 // At most one order in WIP
 export const canStart = (orders) => !orders.some(o => o.status === 'wip');
 
-// Same moves the server allows (api.js); used to refuse a drag and drop before calling it
-const ALLOWED_MOVES = new Set(['pending>wip', 'wip>done', 'wip>pending', 'done>wip']);
+// Same moves the server allows; used to refuse a drag and drop before calling it
 export const canMove = (order, to, orders) =>
-  ALLOWED_MOVES.has(`${order.status}>${to}`) && (to !== 'wip' || canStart(orders));
+  isAllowedMove(order.status, to) && (to !== 'wip' || canStart(orders));
 
 const pad = (n) => String(n).padStart(2, '0');
+
+// "20:14": local time of the order
+export const clockTime = (createdAt) => {
+  const created = new Date(createdAt);
+  return `${pad(created.getHours())}:${pad(created.getMinutes())}`;
+};
 
 // "20:14 · +6 min": local time of the order and the time since (no words, so no translation)
 export const timeLabel = (createdAt, now = new Date()) => {
   const created = new Date(createdAt);
   const minutes = Math.max(0, Math.floor((now - created) / 60000));
   const since = minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
-  return `${pad(created.getHours())}:${pad(created.getMinutes())} · +${since}`;
+  return `${clockTime(createdAt)} · +${since}`;
 };
 
 // True when an order shows up that the previous poll didn't have. `previousIds` is null

@@ -1,4 +1,5 @@
-import { handleRequest, memoryStore } from './api';
+import { handleRequest } from './api';
+import { memoryStore } from './memoryStore';
 import RECIPES from '../data/cocktail-recipes.json';
 
 const PIN = '4711';
@@ -114,8 +115,7 @@ describe('placing an order', () => {
     ['quantity 0', { items: [{ recipeId: ACTIVE_ID, quantity: 0 }] }],
     ['quantity 21', { items: [{ recipeId: ACTIVE_ID, quantity: 21 }] }],
     ['fractional quantity', { items: [{ recipeId: ACTIVE_ID, quantity: 1.5 }] }],
-    ['overlong Order Tag', { items: [{ recipeId: ACTIVE_ID, quantity: 1 }], tag: 'x'.repeat(41) }],
-    ['overlong note', { items: [{ recipeId: ACTIVE_ID, quantity: 1 }], note: 'x'.repeat(201) }],
+    ['an Order Tag that is not text', { items: [{ recipeId: ACTIVE_ID, quantity: 1 }], tag: 42 }],
   ])('rejects an order with %s', async (_, body) => {
     const { openBar, order, allOrders } = setup();
     await openBar();
@@ -282,4 +282,65 @@ describe('reading orders by id (ordering device)', () => {
     const { call } = setup();
     expect(await (await call('GET', '/api/order-status')).json()).toEqual([]);
   });
+});
+
+describe('two devices clicking at the same moment', () => {
+  const setupPending = async (count) => {
+    const ctx = setup();
+    await ctx.openBar();
+    const ids = [];
+    for (let i = 0; i < count; i++) {
+      ids.push((await (await ctx.order({ items: [{ recipeId: ACTIVE_ID, quantity: 1 }] })).json()).id);
+    }
+    const move = (id, from, to) => ctx.call('PATCH', `/api/orders/${id}`, { body: { from, to }, pin: PIN });
+    return { ...ctx, ids, move };
+  };
+
+  it('never puts two different orders into WIP', async () => {
+    const { ids: [a, b], move, allOrders } = await setupPending(2);
+    const results = await Promise.all([move(a, 'pending', 'wip'), move(b, 'pending', 'wip')]);
+    expect(results.map(r => r.status).sort()).toEqual([200, 409]);
+    expect((await allOrders()).filter(o => o.status === 'wip')).toHaveLength(1);
+  });
+
+  it('lets only one of two identical clicks through', async () => {
+    const { ids: [a], move, allOrders } = await setupPending(1);
+    const results = await Promise.all([move(a, 'pending', 'wip'), move(a, 'pending', 'wip')]);
+    expect(results.map(r => r.status).sort()).toEqual([200, 409]);
+    expect((await allOrders())[0].status).toBe('wip');
+  });
+
+  it('frees WIP again after the WIP order is done, moved back or deleted', async () => {
+    const { ids: [a, b, c, d], move, call } = await setupPending(4);
+    await move(a, 'pending', 'wip');
+    await move(a, 'wip', 'done');
+    expect((await move(b, 'pending', 'wip')).status).toBe(200);
+    await move(b, 'wip', 'pending');
+    expect((await move(c, 'pending', 'wip')).status).toBe(200);
+    await call('DELETE', `/api/orders/${c}`, { pin: PIN });
+    expect((await move(d, 'pending', 'wip')).status).toBe(200);
+  });
+});
+
+describe('overlong texts', () => {
+  it('cuts Order Tag and note to their maximum length instead of rejecting', async () => {
+    const { openBar, order } = setup();
+    await openBar();
+    const res = await order({ items: [{ recipeId: ACTIVE_ID, quantity: 1 }], tag: 'x'.repeat(50), note: 'y'.repeat(250) });
+    expect(res.status).toBe(201);
+    const placed = await res.json();
+    expect(placed.tag).toBe('x'.repeat(40));
+    expect(placed.note).toBe('y'.repeat(200));
+  });
+});
+
+it('merges the same recipe listed twice in one order', async () => {
+  const { openBar, order } = setup();
+  await openBar();
+  const placed = await (await order({ items: [
+    { recipeId: ACTIVE_ID, quantity: 2 },
+    { recipeId: OTHER_ACTIVE_ID, quantity: 1 },
+    { recipeId: ACTIVE_ID, quantity: 19 },
+  ] })).json();
+  expect(placed.items).toEqual([{ recipeId: ACTIVE_ID, quantity: 20 }, { recipeId: OTHER_ACTIVE_ID, quantity: 1 }]);
 });

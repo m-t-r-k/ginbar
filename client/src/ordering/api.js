@@ -1,15 +1,14 @@
 // Ordering API (ADR 0002): every rule lives here. The Netlify Function only injects
-// the Blobs store and the PIN; tests inject memoryStore().
-// Store interface: get(key) -> value | null, set(key, value), delete(key), list(prefix) -> keys.
+// the Blobs store and the PIN; tests inject memoryStore() (same store interface, see there).
 
 import RECIPES from '../data/cocktail-recipes.json';
 import { getActiveRecipes } from '../components/BarMenuList/cocktailLogic.js';
+import { isAllowedMove, MAX_NOTE, MAX_QUANTITY, MAX_TAG, ORDER_STATUSES } from './rules.js';
 
 const BAR_KEY = 'bar';
 const ORDER_PREFIX = 'order/';
-const MAX_QUANTITY = 20;
-const MAX_TAG = 40;
-const MAX_NOTE = 200;
+// Holds { id } of the order that last entered WIP; makes "at most one WIP" race-free
+const WIP_LOCK_KEY = 'wip-lock';
 const ACTIVE_RECIPE_IDS = new Set(getActiveRecipes(RECIPES).map(recipe => recipe.id));
 
 const json = (body, status = 200) =>
@@ -26,9 +25,16 @@ const readBody = async (request) => {
 const optionalText = (value, max) => {
   if (value === undefined || value === null) return { ok: true };
   if (typeof value !== 'string') return { ok: false };
-  const text = value.trim();
-  if (text.length > max) return { ok: false };
+  // Capped, not rejected: the form already limits the length
+  const text = value.trim().slice(0, max).trim();
   return { ok: true, text: text || undefined };
+};
+
+// The same recipe listed twice becomes one line (capped like a single line)
+const mergeItems = (items) => {
+  const quantities = new Map();
+  items.forEach(({ recipeId, quantity }) => quantities.set(recipeId, Math.min((quantities.get(recipeId) ?? 0) + quantity, MAX_QUANTITY)));
+  return [...quantities].map(([recipeId, quantity]) => ({ recipeId, quantity }));
 };
 
 // Returns the order fields, or null when the body is not a valid order
@@ -42,36 +48,43 @@ const parseOrder = (body) => {
   const note = optionalText(body.note, MAX_NOTE);
   if (!validItems || !tag.ok || !note.ok) return null;
   return {
-    items: items.map(({ recipeId, quantity }) => ({ recipeId, quantity })),
+    items: mergeItems(items),
     ...(tag.text && { tag: tag.text }),
     ...(note.text && { note: note.text }),
   };
 };
 
-// Order Status moves the board allows (GLOSSARY: Order Status)
-const ALLOWED_MOVES = new Set(['pending>wip', 'wip>done', 'wip>pending', 'done>wip']);
+// Claims the single WIP slot for order `id`. Conditional writes on the lock make sure
+// two devices starting two orders at once can't both win.
+const claimWip = async (store, id) => {
+  const lock = await store.getEntry(WIP_LOCK_KEY);
+  if (!lock) {
+    // No lock yet (first start ever): fall back to looking at the orders themselves
+    if ((await readAllOrders(store)).some(other => other.status === 'wip' && other.id !== id)) return false;
+    return store.set(WIP_LOCK_KEY, { id }, { onlyIfNew: true });
+  }
+  // The lock is only taken while its order is still in WIP (done, moved back or deleted frees it)
+  const holder = await store.get(ORDER_PREFIX + lock.value.id);
+  if (holder?.status === 'wip' && holder.id !== id) return false;
+  return store.set(WIP_LOCK_KEY, { id }, { onlyIfMatch: lock.etag });
+};
 
-// ponytail: check-then-write without a lock; two devices within the same few ms could both win.
-// Fine for one bar; switch to Blobs' conditional writes (onlyIfMatch) if it ever matters.
 const moveOrder = async (store, id, body) => {
   const { from, to } = body ?? {};
-  if (!ALLOWED_MOVES.has(`${from}>${to}`)) return json({ error: 'invalid_move' }, 409);
-  const order = await store.get(ORDER_PREFIX + id);
-  if (!order) return empty(404);
-  if (order.status !== from) return json({ error: 'stale' }, 409);
-  if (to === 'wip' && (await readAllOrders(store)).some(other => other.status === 'wip')) {
-    return json({ error: 'wip_taken' }, 409);
-  }
-  const moved = { ...order, status: to };
-  await store.set(ORDER_PREFIX + id, moved);
+  if (!isAllowedMove(from, to)) return json({ error: 'invalid_move' }, 409);
+  const entry = await store.getEntry(ORDER_PREFIX + id);
+  if (!entry) return empty(404);
+  if (entry.value.status !== from) return json({ error: 'stale' }, 409);
+  if (to === 'wip' && !(await claimWip(store, id))) return json({ error: 'wip_taken' }, 409);
+  const moved = { ...entry.value, status: to };
+  // First click wins: the write fails if another device changed the order meanwhile
+  if (!(await store.set(ORDER_PREFIX + id, moved, { onlyIfMatch: entry.etag }))) return json({ error: 'stale' }, 409);
   return json(moved);
 };
 
-const STATUSES = new Set(['pending', 'wip', 'done']);
-
 // Deletes every order, or only those with the given status
 const deleteOrders = async (store, status) => {
-  if (status !== null && !STATUSES.has(status)) return json({ error: 'invalid' }, 400);
+  if (status !== null && !ORDER_STATUSES.includes(status)) return json({ error: 'invalid' }, 400);
   const doomed = (await readAllOrders(store)).filter(order => status === null || order.status === status);
   await Promise.all(doomed.map(order => store.delete(ORDER_PREFIX + order.id)));
   return empty(204);
@@ -142,14 +155,4 @@ export const handleRequest = async (request, { store, pin }) => {
     default:
       return empty(404);
   }
-};
-
-export const memoryStore = () => {
-  const data = new Map();
-  return {
-    get: async (key) => (data.has(key) ? structuredClone(data.get(key)) : null),
-    set: async (key, value) => { data.set(key, structuredClone(value)); },
-    delete: async (key) => { data.delete(key); },
-    list: async (prefix) => [...data.keys()].filter(key => key.startsWith(prefix)),
-  };
 };
