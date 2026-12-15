@@ -53,7 +53,7 @@ An optional free-text hint on an order that says who it is for, such as a guest'
 _Avoid_: Customer, guest name (as a required field)
 
 **Order Status**:
-Where an order stands: **Pending** (placed, not started), **WIP** (being mixed; at most one order at a time) or **Done** (served). Done orders stay visible as history until the operator deletes them.
+Where an order stands: **Pending** (placed, not started), **Mixing** (being mixed; at most one order at a time; stored as `wip`) or **Done** (served). Done orders stay visible as history until the operator deletes them.
 _Avoid_: Erledigt, open/closed
 
 **Barkeeper View**:
