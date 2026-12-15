@@ -61,20 +61,23 @@
 
 
 
-// Shown only while the bar is open (ordering, ADR 0002)
+// Shown only while the bar is open (ordering, ADR 0002). Same look as the homepage buttons.
 .add-to-order {
+    @extend .button;
     position: absolute;
     top: 12px;
     right: 12px;
     width: 40px;
-    height: 40px;
-    border: 1px solid $medium-grey;
-    border-radius: 50%;
-    background: white;
-    color: $dark-grey;
-    font-size: 24px;
-    line-height: 24px;
+    padding: 0;
+    border: none;
+    font-size: 22px;
+    line-height: 40px;
     cursor: pointer;
+    @include standard-transition(all, 0.15s);
 
-    &:hover { background: $dark-grey; color: $light-grey; }
+    // Hover only where there is a mouse; on phones it would stick after a tap
+    @media (hover: hover) {
+        &:hover { background: $dark-grey; color: $light-grey; opacity: 1; }
+    }
+    &:active { background: $dark-grey; color: $light-grey; opacity: 1; }
 }

@@ -18,7 +18,11 @@
   cursor: pointer;
   @include drop-shadow-dark;
 
-  .orderBarAction { @include nav_item_text($light-grey); }
+  .orderBarAction {
+    @extend .button;
+    width: auto;
+    padding: 12px 20px 0;
+  }
 }
 
 .orderMessage {
@@ -109,22 +113,28 @@
   @include larg_ul_text;
 
   button {
+    @extend .button;
     width: 40px;
-    height: 40px;
-    border: 1px solid $medium-grey;
-    background: white;
+    padding: 0;
+    border: none;
     font-size: 20px;
+    line-height: 40px;
     cursor: pointer;
   }
   button:disabled { opacity: 0.4; cursor: default; }
 }
 
 .orderSend {
-  padding: 16px;
+  @extend .button;
+  height: 48px;
+  padding: 0;
   border: none;
   background: $dark-grey;
-  @include nav_item_text($light-grey);
+  color: $light-grey;
+  line-height: 48px;
   cursor: pointer;
+  @include standard-transition(opacity, 0.15s);
 
-  &:disabled { opacity: 0.6; cursor: default; }
+  &:hover { opacity: 1; }
+  &:disabled { opacity: 0.5; cursor: default; }
 }

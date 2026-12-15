@@ -30,6 +30,14 @@ const OrderCart = ({ barOpen, cart, setCart, onBarClosed, onPlaced }) => {
     if (count === 0) setFormOpen(false);
   }, [count]);
 
+  // The bar closed while drinks were in the cart: drop them and say why
+  useEffect(() => {
+    if (barOpen || cart.length === 0) return;
+    setCart([]);
+    setFormOpen(false);
+    setMessage(text.orderBarClosed);
+  }, [barOpen, cart.length, setCart, text.orderBarClosed]);
+
   const changeQuantity = (recipeId, delta) => setCart(current => current
     .map(item => item.recipeId === recipeId ? { ...item, quantity: item.quantity + delta } : item)
     .filter(item => item.quantity > 0));

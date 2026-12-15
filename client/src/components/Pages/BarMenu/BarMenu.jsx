@@ -10,6 +10,8 @@ import MyOrders from "../../MyOrders/MyOrders";
 import { rememberOrder } from "../../../ordering/myOrders";
 import { MAX_QUANTITY } from "../../../ordering/rules";
 
+const BAR_POLL_MS = 10000;
+
 const BarMenu = () => {
 	
 	// Ordering is only offered while the operator has the bar open (ADR 0002)
@@ -24,7 +26,14 @@ const BarMenu = () => {
 
 	useEffect(() => {
 		window.scrollTo(0, 0)
-		fetchBarState().then(({ open }) => setBarOpen(open));
+	}, [])
+
+	// The bar can open or close while a guest is on the page: poll it (ADR 0002)
+	useEffect(() => {
+		const check = () => fetchBarState().then(({ open }) => setBarOpen(open));
+		check();
+		const timer = setInterval(check, BAR_POLL_MS);
+		return () => clearInterval(timer);
 	}, [])
 
 	const barMenu = WebsiteData.barMenu;
