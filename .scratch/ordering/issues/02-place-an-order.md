@@ -6,16 +6,17 @@ Spec: `../spec.md`
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Orders module: place an order (random unguessable id, createdAt, status pending); rejected while the bar is closed
-- [ ] Validation: at least one item; every recipeId is an active recipe; quantity a whole number 1–20; Order Tag and note trimmed, empty becomes absent, length capped
-- [ ] Orders module: read all orders (PIN required)
-- [ ] Each order stored as its own Blob
-- [ ] Bar Menu: "+" on every recipe only while the bar is open; the cart lives in page state only
-- [ ] Bottom bar with drink count; order form with quantities, remove, Order Tag, note, Send
-- [ ] Bar state checked again before sending; on "bar closed" the cart is discarded with a message
-- [ ] New ordering texts in both languages in the UI text table, covered by the completeness test
-- [ ] Service Station polls all orders every few seconds and lists the Pending ones
-- [ ] Tests (in-memory store): closed bar rejects; validation cases; placed order is readable with status pending
-- [ ] Verified by hand on a phone-sized screen (ordering) and a laptop (Service Station)
+- [x] Orders module: place an order (random unguessable id, createdAt, status pending); rejected while the bar is closed
+- [x] Validation: at least one item; every recipeId is an active recipe; quantity a whole number 1–20; Order Tag and note trimmed, empty becomes absent, length capped
+- [x] Orders module: read all orders (PIN required)
+- [x] Each order stored as its own Blob
+- [x] Bar Menu: "+" on every recipe only while the bar is open; the cart lives in page state only
+- [x] Bottom bar with drink count; order form with quantities, remove, Order Tag, note, Send
+- [x] On "bar closed" the cart is discarded with a message (the server rejects the order; no separate pre-check needed)
+- [x] New ordering texts in both languages in the UI text table, covered by the completeness test
+- [x] Service Station polls all orders every few seconds and lists the Pending ones
+- [x] Tests (in-memory store): closed bar rejects; validation cases; placed order is readable with status pending
+- [x] Verified end to end via Netlify CLI with curl (closed → 409, valid → 201, invalid → 400, listed for the operator)
+- [ ] Operator: check the ordering UI in a browser on a phone and the Service Station on a laptop

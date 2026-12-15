@@ -1,6 +1,7 @@
 @import "../scss/variables";
 
 .recipe-item {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -59,3 +60,21 @@
 }
 
 
+
+// Shown only while the bar is open (ordering, ADR 0002)
+.add-to-order {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    border: 1px solid $medium-grey;
+    border-radius: 50%;
+    background: white;
+    color: $dark-grey;
+    font-size: 24px;
+    line-height: 24px;
+    cursor: pointer;
+
+    &:hover { background: $dark-grey; color: $light-grey; }
+}

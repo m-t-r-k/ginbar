@@ -194,6 +194,7 @@ class BarMenuList extends React.Component {
               isNew={recipe.new && !isNonAlcoholic(recipe)}
               ingredients={recipe.ingredients} 
               onClick={() => this.handleItemClick(recipe)}
+              onAddToOrder={this.props.onAddToOrder && (() => this.props.onAddToOrder(recipe.id))}
             />
           )}
         </div>

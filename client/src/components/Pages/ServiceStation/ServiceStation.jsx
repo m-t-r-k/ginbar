@@ -1,6 +1,20 @@
 import React, { useEffect, useState } from "react";
 import './ServiceStation.scss';
-import { checkPin, fetchBarState, setBarOpen, storedPin, storePin } from "../../../ordering/client";
+import { checkPin, fetchBarState, fetchOrders, setBarOpen, storedPin, storePin } from "../../../ordering/client";
+import RecipesData from "../../../data/cocktail-recipes.json";
+
+const POLL_MS = 4000;
+const titleOf = (recipeId) => RecipesData.find(recipe => recipe.id === recipeId)?.title ?? `Unknown recipe #${recipeId}`;
+
+const OrderCard = ({ order }) => (
+  <li className="orderCard">
+    {order.tag && <div className="orderTag">{order.tag}</div>}
+    <ul className="orderDrinks">
+      {order.items.map(item => <li key={item.recipeId}>{item.quantity}× {titleOf(item.recipeId)}</li>)}
+    </ul>
+    {order.note && <div className="orderNote">{order.note}</div>}
+  </li>
+);
 
 // Barkeeper View (GLOSSARY): operator page on the live site, PIN-protected, not linked anywhere
 const PinGate = ({ onUnlock }) => {
@@ -47,6 +61,7 @@ const ServiceStation = () => {
   const [unlocked, setUnlocked] = useState(false);
   const [barOpen, setBarOpenState] = useState(null);
   const [error, setError] = useState('');
+  const [orders, setOrders] = useState([]);
 
   // A stored PIN may be outdated (PIN changed in Netlify): check it once before trusting it
   useEffect(() => {
@@ -64,6 +79,18 @@ const ServiceStation = () => {
   }, [unlocked]);
 
   const lock = () => { storePin(''); setPin(''); setUnlocked(false); };
+
+  // Polling instead of push (ADR 0002)
+  useEffect(() => {
+    if (!unlocked) return undefined;
+    let stopped = false;
+    const poll = () => fetchOrders(pin)
+      .then(list => { if (!stopped) setOrders(list); })
+      .catch(e => { if (e.message === 'unauthorized') lock(); });
+    poll();
+    const timer = setInterval(poll, POLL_MS);
+    return () => { stopped = true; clearInterval(timer); };
+  }, [unlocked, pin]);
 
   const toggleBar = async () => {
     setError('');
@@ -95,6 +122,10 @@ const ServiceStation = () => {
         </label>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
+      <h2>Pending</h2>
+      <ul className="orderList">
+        {orders.filter(order => order.status === 'pending').map(order => <OrderCard key={order.id} order={order} />)}
+      </ul>
     </section>
   );
 };

@@ -1,4 +1,5 @@
 import { handleRequest, memoryStore } from './api';
+import RECIPES from '../data/cocktail-recipes.json';
 
 const PIN = '4711';
 const setup = () => {
@@ -12,8 +13,15 @@ const setup = () => {
       }),
       env,
     );
-  return { call };
+  const openBar = () => call('PUT', '/api/bar', { body: { open: true }, pin: PIN });
+  const order = (body) => call('POST', '/api/orders', { body });
+  const allOrders = async () => (await call('GET', '/api/orders', { pin: PIN })).json();
+  return { call, openBar, order, allOrders };
 };
+
+const ACTIVE_ID = RECIPES.find(r => !r.archived).id;
+const OTHER_ACTIVE_ID = RECIPES.filter(r => !r.archived)[1].id;
+const ARCHIVED_ID = RECIPES.find(r => r.archived)?.id;
 
 describe('bar state', () => {
   it('is closed when nothing was ever stored', async () => {
@@ -59,4 +67,70 @@ describe('PIN check', () => {
 it('answers unknown routes with 404', async () => {
   const { call } = setup();
   expect((await call('GET', '/api/nope')).status).toBe(404);
+});
+
+describe('placing an order', () => {
+  it('is rejected while the bar is closed', async () => {
+    const { order, allOrders } = setup();
+    const res = await order({ items: [{ recipeId: ACTIVE_ID, quantity: 1 }] });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'bar_closed' });
+    expect(await allOrders()).toEqual([]);
+  });
+
+  it('stores a pending order the operator can read', async () => {
+    const { openBar, order, allOrders } = setup();
+    await openBar();
+    const res = await order({
+      items: [{ recipeId: ACTIVE_ID, quantity: 2 }, { recipeId: OTHER_ACTIVE_ID, quantity: 1 }],
+      tag: '  Tisch 3 ',
+      note: 'little ice',
+    });
+    expect(res.status).toBe(201);
+    const placed = await res.json();
+    expect(placed).toMatchObject({
+      status: 'pending',
+      items: [{ recipeId: ACTIVE_ID, quantity: 2 }, { recipeId: OTHER_ACTIVE_ID, quantity: 1 }],
+      tag: 'Tisch 3',
+      note: 'little ice',
+    });
+    expect(placed.id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(Number.isNaN(Date.parse(placed.createdAt))).toBe(false);
+    expect(await allOrders()).toEqual([placed]);
+  });
+
+  it('works without Order Tag and note', async () => {
+    const { openBar, order } = setup();
+    await openBar();
+    const placed = await (await order({ items: [{ recipeId: ACTIVE_ID, quantity: 1 }], tag: '   ', note: '' })).json();
+    expect(placed).not.toHaveProperty('tag');
+    expect(placed).not.toHaveProperty('note');
+  });
+
+  it.each([
+    ['no body', undefined],
+    ['no items', { items: [] }],
+    ['unknown recipe', { items: [{ recipeId: 99999, quantity: 1 }] }],
+    ['quantity 0', { items: [{ recipeId: ACTIVE_ID, quantity: 0 }] }],
+    ['quantity 21', { items: [{ recipeId: ACTIVE_ID, quantity: 21 }] }],
+    ['fractional quantity', { items: [{ recipeId: ACTIVE_ID, quantity: 1.5 }] }],
+    ['overlong Order Tag', { items: [{ recipeId: ACTIVE_ID, quantity: 1 }], tag: 'x'.repeat(41) }],
+    ['overlong note', { items: [{ recipeId: ACTIVE_ID, quantity: 1 }], note: 'x'.repeat(201) }],
+  ])('rejects an order with %s', async (_, body) => {
+    const { openBar, order, allOrders } = setup();
+    await openBar();
+    expect((await order(body)).status).toBe(400);
+    expect(await allOrders()).toEqual([]);
+  });
+
+  it.runIf(ARCHIVED_ID)('rejects an archived recipe', async () => {
+    const { openBar, order } = setup();
+    await openBar();
+    expect((await order({ items: [{ recipeId: ARCHIVED_ID, quantity: 1 }] })).status).toBe(400);
+  });
+
+  it('lists all orders only for the operator', async () => {
+    const { call } = setup();
+    expect((await call('GET', '/api/orders')).status).toBe(401);
+  });
 });

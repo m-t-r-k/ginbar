@@ -1,0 +1,130 @@
+@import "../scss/variables";
+
+// Mobile first: the bar and the form sit at the bottom of the screen
+.orderBar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border: none;
+  background: $dark-grey;
+  color: $light-grey;
+  @include larg_ul_text($light-grey);
+  cursor: pointer;
+  @include drop-shadow-dark;
+
+  .orderBarAction { @include nav_item_text($light-grey); }
+}
+
+.orderMessage {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 84px;
+  z-index: 51;
+  padding: 12px 20px;
+  background: $light-grey;
+  @include simple_text;
+  text-align: center;
+  @include drop-shadow-light;
+}
+
+.orderOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.orderForm {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow: auto;
+  padding: 20px;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  h2 { @include secondary_headline; }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    @include label_text;
+
+    input {
+      font-size: 16px; // avoids zoom on iOS
+      padding: 10px;
+      border: 1px solid $medium-grey;
+    }
+  }
+}
+
+.orderFormHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.orderClose {
+  border: none;
+  background: none;
+  font-size: 32px;
+  line-height: 32px;
+  cursor: pointer;
+}
+
+.orderItems {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid $light-grey;
+  }
+}
+
+.orderItemTitle { @include larg_ul_text; }
+
+.orderQuantity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  @include larg_ul_text;
+
+  button {
+    width: 40px;
+    height: 40px;
+    border: 1px solid $medium-grey;
+    background: white;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.4; cursor: default; }
+}
+
+.orderSend {
+  padding: 16px;
+  border: none;
+  background: $dark-grey;
+  @include nav_item_text($light-grey);
+  cursor: pointer;
+
+  &:disabled { opacity: 0.6; cursor: default; }
+}

@@ -37,3 +37,18 @@ export const setBarOpen = async (open, pin) => {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 };
+
+// Resolves to { order } on success, { closed: true } when the bar closed in the meantime
+export const placeOrder = async ({ items, tag, note }) => {
+  const res = await request('POST', '/api/orders', { body: { items, tag, note } });
+  if (res.status === 409) return { closed: true };
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return { order: await res.json() };
+};
+
+export const fetchOrders = async (pin) => {
+  const res = await request('GET', '/api/orders', { pin });
+  if (res.status === 401) throw new Error('unauthorized');
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};

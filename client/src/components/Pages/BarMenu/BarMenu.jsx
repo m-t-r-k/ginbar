@@ -5,11 +5,18 @@ import BgImgTextBannerAltStyle from "../../BgImgTextBannerAltStyle/BgImgTextBann
 import WebsiteData from '../../../data/website-data.json';
 import BarMenuList from "../../BarMenuList/BarMenuList";
 import { fetchBarState } from "../../../ordering/client";
+import OrderCart from "../../OrderCart/OrderCart";
 
 const BarMenu = () => {
 	
 	// Ordering is only offered while the operator has the bar open (ADR 0002)
 	const [barOpen, setBarOpen] = useState(false);
+	const [cart, setCart] = useState([]);
+
+	const addToCart = (recipeId) => setCart(current =>
+		current.some(item => item.recipeId === recipeId)
+			? current.map(item => item.recipeId === recipeId ? { ...item, quantity: Math.min(item.quantity + 1, 20) } : item)
+			: [...current, { recipeId, quantity: 1 }]);
 
 	useEffect(() => {
 		window.scrollTo(0, 0)
@@ -29,7 +36,8 @@ const BarMenu = () => {
 				<h1>{barMenu.headline}</h1>
 			</BgImgTextBannerAltStyle>
 
-			<BarMenuList barOpen={barOpen} />
+			<BarMenuList onAddToOrder={barOpen ? addToCart : undefined} />
+			{barOpen && <OrderCart cart={cart} setCart={setCart} onBarClosed={() => setBarOpen(false)} />}
 		</section>
 	</MotionWrapper>
   )
