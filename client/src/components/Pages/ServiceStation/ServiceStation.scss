@@ -3,7 +3,6 @@
 // Dark only (no light mode). No shadows: layers differ by surface tone.
 // Same fonts and square buttons as the rest of the site; colour only as a quiet status hint.
 $ss-bg: #141414;
-$ss-column: #1c1c1c;
 $ss-card: #262626;
 $ss-active: #333333; // the drink being mixed: the brightest surface on the page
 $ss-line: #3a3a3a;
@@ -19,7 +18,7 @@ $ss-danger: #E57373;
   padding: 24px 32px;
   // Same picture as the Bar Menu banner, nearly hidden under the dark tone; columns and cards stay solid
   background:
-    linear-gradient(rgba($ss-bg, 0.86), rgba($ss-bg, 0.95)),
+    linear-gradient(rgba($ss-bg, 0.93), rgba($ss-bg, 0.97)),
     url('/images/what-is-gin-min.webp') center / cover fixed,
     $ss-bg;
   color: $ss-text;
@@ -197,10 +196,10 @@ $ss-danger: #E57373;
     align-items: start;
   }
 
+  // No surface of its own: only the cards are solid, the background shows between them
   .column {
-    background: $ss-column;
     border-top: 3px solid $ss-pending;
-    padding: 12px;
+    padding: 12px 0;
     min-height: 60vh;
     outline: 2px dashed transparent;
     outline-offset: -2px;
@@ -234,19 +233,20 @@ $ss-danger: #E57373;
     background: $ss-card;
     border-left: 3px solid $ss-pending;
     padding: 10px 12px;
-    transition: background 0.15s ease, border-left-width 0.15s ease;
+    transition: background 0.15s ease;
 
     &[draggable] { cursor: grab; }
     &[draggable]:active { cursor: grabbing; }
 
-    // Mouse feedback: the card lifts a shade and its status stripe gets wider
+    // Mouse feedback: the card lifts a shade
     @media (hover: hover) {
-      &:hover { background: #2e2e2e; border-left-width: 6px; }
+      &:hover { background: #2e2e2e; }
     }
   }
 
   .wip .orderCard { border-left-color: $ss-wip; }
-  .done .orderCard { border-left-color: $ss-done; opacity: 0.6; }
+  // Dim the content, not the card: the card stays solid over the background
+  .done .orderCard { border-left-color: $ss-done; > * { opacity: 0.6; } }
 
   .orderMeta {
     display: flex;
