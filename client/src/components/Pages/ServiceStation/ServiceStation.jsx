@@ -6,6 +6,7 @@ import { keepScreenOn, playNewOrderSound, unlockSound } from "../../../ordering/
 import { serviceText } from "../../../ordering/serviceText";
 import { ORDER_STATUSES, recipeById } from "../../../ordering/rules";
 import WipRecipes from "./WipRecipes";
+import Logo from "../../Logo/Logo";
 import PinGate from "./PinGate";
 
 // Barkeeper View (GLOSSARY): operator page on the live site, PIN-protected, not linked anywhere
@@ -157,20 +158,22 @@ const ServiceStation = () => {
 
   return (
     <section id="service_station" onPointerDown={unlockSound} onKeyDown={unlockSound}>
+      {/* Logo and title left, the bar state in the middle (the control that matters most), language right */}
       <div className="toolbar">
-        <h1>{text.title}</h1>
-        <LanguageSwitch language={language} onChange={setLanguage} />
-        <label className={barOpen ? "barSwitch open" : "barSwitch"}>
-          <input type="checkbox" role="switch" checked={barOpen === true} disabled={barOpen === null} onChange={toggleBar} />
-          <span className="barSwitchTrack" aria-hidden="true">
-            <span className="barSwitchKnob">
-              <svg viewBox="0 0 24 24"><path d="M4 4h16l-8 9zM12 13v7M8 20h8M15 4l3-3" /></svg>
-            </span>
+        <div className="brand">
+          <Logo color="#F5F5F5" />
+          <h1>{text.title}</h1>
+        </div>
+        <button type="button" role="switch" aria-checked={barOpen === true} disabled={barOpen === null}
+          className={barOpen ? 'barToggle open' : 'barToggle'} onClick={toggleBar}>
+          <span className="barLight" aria-hidden="true" />
+          <span className="barToggleText">
+            <strong>{barOpen ? text.barOpen : text.barClosed}</strong>
+            <small>{barOpen ? text.barOpenHint : text.barClosedHint}</small>
           </span>
-          <span>{barOpen ? text.barOpen : text.barClosed}</span>
-        </label>
-        <button type="button" className="deleteAll" disabled={orders.length === 0}
-          onClick={() => remove({}, text.confirmDeleteAll)}>{text.deleteAll}</button>
+          <svg className="barGlass" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16l-8 9zM12 13v7M8 20h8M15 4l3-3" /></svg>
+        </button>
+        <LanguageSwitch language={language} onChange={setLanguage} />
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="board">
@@ -207,6 +210,10 @@ const ServiceStation = () => {
               : <p className="emptyWip">{text.nothingInWip}</p>)}
           </div>
         ))}
+      </div>
+      <div className="footerActions">
+        <button type="button" className="deleteAll" disabled={orders.length === 0}
+          onClick={() => remove({}, text.confirmDeleteAll)}>{text.deleteAll}</button>
       </div>
     </section>
   );

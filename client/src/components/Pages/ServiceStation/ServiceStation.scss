@@ -55,87 +55,119 @@ $ss-danger: #E57373;
     button:disabled { opacity: 0.4; cursor: default; }
   }
 
+  // Header: brand left, bar state centre, language right
   .toolbar {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
     gap: 24px;
   }
 
-  .toolbar .barSwitch { margin-left: auto; }
-
-  .serviceLanguage {
+  .brand {
     display: flex;
-    gap: 4px;
+    align-items: center;
+    gap: 16px;
+
+    svg { flex: none; }
+  }
+
+  // Language like the main navigation: small caps, dimmed until active, underlined when active
+  .serviceLanguage {
+    justify-self: end;
+    display: flex;
 
     button {
       border: none;
       background: none;
-      padding: 4px 6px;
-      @include nav_item_text($ss-muted);
-      font-size: 16px;
+      padding: 4px 8px;
+      @include nav_item_text($ss-text);
+      opacity: 0.5;
       cursor: pointer;
+      @include standard-transition(opacity, 0.25s);
 
-      &.active { color: $ss-text; }
+      & + button { border-left: 1px solid $ss-line; }
+      &:hover { opacity: 1; }
+      &.active { opacity: 1; text-decoration: underline; }
     }
   }
 
-  // Bar open / closed: slide switch with a cocktail glass in the knob
-  .barSwitch {
+  // Bar open / closed: the most important control, so a big status field rather than a slider.
+  // A light that pulses while orders come in, the state in words and what a click does.
+  .barToggle {
     display: flex;
     align-items: center;
-    gap: 12px;
-    @include larg_ul_text($ss-muted);
-    cursor: pointer;
-
-    // The real checkbox stays for keyboard and screen readers, but is invisible
-    input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-
-    &.open { color: $ss-wip; }
-    &:has(input:disabled) { opacity: 0.5; cursor: default; }
-  }
-
-  .barSwitchTrack {
-    position: relative;
-    width: 72px;
-    height: 38px;
-    border-radius: 19px;
-    background: $ss-card;
+    gap: 16px;
+    min-width: 340px;
+    padding: 12px 20px;
     border: 1px solid $ss-line;
-    transition: background 0.3s ease, border-color 0.3s ease;
-  }
+    background: $ss-card;
+    color: $ss-muted;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 
-  .barSwitchKnob {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: $ss-muted;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease; // a little overshoot
+    &:hover:not(:disabled) { border-color: $ss-muted; background: #2e2e2e; }
+    &:focus-visible { outline: 2px solid $ss-pending; outline-offset: 3px; }
+    &:disabled { opacity: 0.5; cursor: default; }
 
-    svg {
-      width: 18px;
-      height: 18px;
+    strong { display: block; @include larg_ul_text($ss-text); font-family: 'Raleway_Bold'; text-transform: uppercase; letter-spacing: 1px; }
+    small { display: block; @include label_text($ss-muted); text-transform: none; }
+
+    .barGlass {
+      width: 28px;
+      height: 28px;
+      margin-left: auto;
       fill: none;
-      stroke: $ss-bg;
-      stroke-width: 2;
+      stroke: currentColor;
+      stroke-width: 1.5;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
+
+    &.open {
+      border-color: $ss-wip;
+      background: rgba($ss-wip, 0.12);
+      color: $ss-wip;
+
+      strong { color: $ss-wip; }
+      &:hover { background: rgba($ss-wip, 0.2); }
+    }
   }
 
-  .barSwitch.open .barSwitchTrack { background: rgba($ss-wip, 0.25); border-color: $ss-wip; }
-  .barSwitch.open .barSwitchKnob { transform: translateX(34px); background: $ss-wip; }
+  .barLight {
+    position: relative;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: $ss-line;
+  }
 
-  .barSwitch input:focus-visible + .barSwitchTrack { outline: 2px solid $ss-pending; outline-offset: 3px; }
+  .barToggle.open .barLight { background: $ss-wip; }
+
+  // Expanding ring while open
+  .barToggle.open .barLight::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid $ss-wip;
+    animation: barPulse 1.8s ease-out infinite;
+  }
+
+  @keyframes barPulse {
+    from { transform: scale(1); opacity: 0.9; }
+    to { transform: scale(2.6); opacity: 0; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
-    .barSwitchTrack, .barSwitchKnob { transition: none; }
+    .barToggle.open .barLight::after { animation: none; }
+  }
+
+  .footerActions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
   }
 
   .deleteAll, .clearColumn {
@@ -198,8 +230,15 @@ $ss-danger: #E57373;
     background: $ss-card;
     border-left: 3px solid $ss-pending;
     padding: 10px 12px;
+    transition: background 0.15s ease, border-left-width 0.15s ease;
 
     &[draggable] { cursor: grab; }
+    &[draggable]:active { cursor: grabbing; }
+
+    // Mouse feedback: the card lifts a shade and its status stripe gets wider
+    @media (hover: hover) {
+      &:hover { background: #2e2e2e; border-left-width: 6px; }
+    }
   }
 
   .wip .orderCard { border-left-color: $ss-wip; }
@@ -293,6 +332,15 @@ $ss-danger: #E57373;
     }
     > li.open + li { border-top-color: transparent; }
     > li.open > button { color: white; font-size: 40px; padding: 18px 0 14px; cursor: default; }
+
+    // A folded drink: hover shows it can be opened
+    > li:not(.open) > button {
+      transition: background 0.15s ease, padding-left 0.15s ease;
+
+      @media (hover: hover) {
+        &:hover { background: $ss-card; padding-left: 12px; }
+      }
+    }
   }
 
   // Like the recipe on the Bar Menu: ingredients left, instructions right of them
