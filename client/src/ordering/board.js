@@ -29,7 +29,7 @@ export const timeLabel = (createdAt, now = new Date()) => {
   const created = new Date(createdAt);
   const minutes = Math.max(0, Math.floor((now - created) / 60000));
   const since = minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
-  return `${clockTime(createdAt)} | +${since}`;
+  return `${clockTime(createdAt)}\u2002|\u2002+${since}`; // en spaces: more air around the bar
 };
 
 // True when an order shows up that the previous poll didn't have. `previousIds` is null
