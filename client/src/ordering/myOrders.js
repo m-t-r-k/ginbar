@@ -26,3 +26,7 @@ export const rememberOrder = ({ id, createdAt }) => write([{ id, createdAt }, ..
 
 // Keep only the ids the server still knows (deleted orders disappear)
 export const keepOnly = (ids) => write(readMyOrders().filter(e => ids.includes(e.id)));
+
+// "Your orders": done orders first, then the open ones (Pending and WIP); each group oldest first
+export const inDisplayOrder = (orders) => [...orders].sort((a, b) =>
+  (b.status === 'done') - (a.status === 'done') || a.createdAt.localeCompare(b.createdAt));
