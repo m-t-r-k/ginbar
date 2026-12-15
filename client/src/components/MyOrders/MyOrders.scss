@@ -9,43 +9,35 @@ $status-done: $medium-grey;
   margin-top: 24px;
   margin-bottom: 0; // the filter section below brings its own spacing
 
-  // The whole block folds (native <details>); folded by default on phones.
-  // The bar looks like the filter bar below it.
+  // The whole block folds (native <details>); folded by default on phones. Kept quiet: label and chevron only.
   summary {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 20px;
-    background: #4c4c4c;
+    padding: 10px 0;
+    border-bottom: 1px solid $medium-grey;
     cursor: pointer;
     list-style: none;
-    @include standard-transition(background-color, 0.25s);
 
     &::-webkit-details-marker { display: none; }
-    &:hover { background: #101010; }
 
     // Chevron, turns when open
     &::after {
       content: '';
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       margin: 0 4px 4px auto;
-      border-right: 2px solid $light-grey;
-      border-bottom: 2px solid $light-grey;
+      border-right: 2px solid $dark-grey;
+      border-bottom: 2px solid $dark-grey;
       transform: rotate(45deg);
       transition: transform 0.2s ease;
     }
   }
-  details[open] > summary { margin-bottom: 4px; }
+  details[open] > summary { margin-bottom: 8px; }
   details[open] > summary::after { transform: rotate(-135deg); margin-bottom: -4px; }
 
-  h2 {
-    color: $light-grey;
-    font-family: 'Raleway_Bold';
-    font-size: 16px;
-    line-height: 18px;
-  }
-  .myOrdersReady { @include label_text($light-grey); text-transform: none; opacity: 0.8; }
+  h2 { @include label_text; }
+  .myOrdersReady { @include label_text($status-done); text-transform: none; }
 
   ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
 }
@@ -96,3 +88,6 @@ $status-done: $medium-grey;
   .myOrderItems > span { display: block; }
   .myOrderItems > span + span::before { content: none; }
 }
+
+// Less space between this block and the guide/filter section right below it
+.myOrders + .bar_menu_filter { margin-top: 20px; }
