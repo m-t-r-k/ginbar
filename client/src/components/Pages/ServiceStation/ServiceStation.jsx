@@ -14,11 +14,8 @@ const POLL_MS = 4000;
 const OrderCard = ({ order, text, actions, onDelete, onDragStart, onDragEnd }) => (
   <li className="orderCard" draggable onDragStart={onDragStart} onDragEnd={onDragEnd}>
     <div className="orderMeta">
-      <span className="orderTag">{order.tag}</span>
       <span className="orderTime">{timeLabel(order.createdAt)}</span>
-      <button type="button" className="deleteOrder" aria-label={text.deleteOrder} title={text.deleteOrder} onClick={onDelete}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-      </button>
+      <span className="orderTag">{order.tag}</span>
     </div>
     <ul className="orderDrinks">
       {order.items.map(item => (
@@ -26,6 +23,7 @@ const OrderCard = ({ order, text, actions, onDelete, onDragStart, onDragEnd }) =
       ))}
     </ul>
     <div className="orderActions">
+      <button type="button" className="cancelOrder" title={text.deleteOrder} onClick={onDelete}>{text.cancelOrder}</button>
       {actions.map(action => (
         <button key={action.label} type="button" className={action.primary ? 'primary' : ''} disabled={action.disabled} onClick={action.onClick}>
           {action.label}

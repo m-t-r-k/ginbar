@@ -193,12 +193,8 @@ $ss-danger: #E57373;
 
   .orderList { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
 
-  // Every card: header row (tag, time), then drinks left and the buttons right
+  // Every card: time and tag on top, drinks one under the other, then a row of equally wide buttons
   .orderCard {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 12px;
     background: $ss-card;
     border-left: 3px solid $ss-pending;
     padding: 10px 12px;
@@ -210,67 +206,44 @@ $ss-danger: #E57373;
   .done .orderCard { border-left-color: $ss-done; opacity: 0.6; }
 
   .orderMeta {
-    grid-column: 1 / -1;
     display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 4px;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 6px;
   }
 
+  .orderTime { @include label_text($ss-muted); text-transform: none; white-space: nowrap; }
   .orderTag { @include label_text($ss-text); }
-  .orderTime { @include label_text($ss-muted); text-transform: none; white-space: nowrap; margin-left: auto; }
   .orderDrinks { list-style: none; padding: 0; margin: 0; @include larg_ul_text($ss-text); }
 
-  // In WIP the drinks are shown in full below, so the card lists them small in one line
-  .wip .orderDrinks {
-    @include simple_text($ss-muted);
+  // In WIP the drinks are shown in full below, so the card lists them smaller
+  .wip .orderDrinks { @include simple_text($ss-muted); }
 
-    li { display: inline; }
-    li + li::before { content: ', '; }
-  }
-
-  // Touch-sized buttons (tablet)
+  // Touch-sized, all buttons of a card equally wide
   .orderActions {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     gap: 8px;
+    margin-top: 10px;
 
     button {
       min-height: 40px;
-      padding: 0 16px;
+      padding: 0 12px;
       border: 1px solid $ss-line;
       background: transparent;
       @include label_text($ss-text);
+      text-align: center;
       cursor: pointer;
 
       &.primary { background: $ss-text; color: $dark-grey; border-color: $ss-text; }
       &:disabled { opacity: 0.35; cursor: default; }
     }
 
-  }
-
-  // Narrow cards (tablet, Pending/Done): buttons go below the drinks
-  .orderList { container-type: inline-size; }
-  @container (max-width: 300px) {
-    .orderCard { grid-template-columns: minmax(0, 1fr); }
-    .orderActions { justify-content: flex-end; margin-top: 8px; }
-  }
-
-  // Touch-sized delete button in the card header
-  .deleteOrder {
-    width: 40px;
-    height: 36px;
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border: 1px solid $ss-line;
-    background: transparent;
-    color: $ss-muted;
-    cursor: pointer;
-
-    svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-    &:hover { color: $ss-danger; border-color: $ss-danger; }
+    .cancelOrder {
+      color: $ss-muted;
+      &:hover { color: $ss-danger; border-color: $ss-danger; }
+    }
   }
 
   .emptyWip { @include simple_text($ss-muted); margin-top: 24px; text-align: center; }
