@@ -9,7 +9,7 @@ $status-done: $medium-grey;
   margin-top: 24px;
   margin-bottom: 0; // the filter section below brings its own spacing
 
-  // The whole block folds (native <details>); folded by default on phones. Kept quiet: label and chevron only, no line.
+  // The whole block folds (native <details>); open by default. Kept quiet: label and chevron only, no line.
   summary {
     display: flex;
     align-items: center;

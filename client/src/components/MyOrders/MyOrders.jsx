@@ -8,8 +8,6 @@ import { clockTime } from '../../ordering/board';
 import { recipeById } from '../../ordering/rules';
 
 const POLL_MS = 5000;
-// Up to this width (phones) the list starts folded to save space
-const PHONE = '(max-width: 680px)';
 const titleOf = (recipeId) => recipeById(recipeId)?.title ?? `#${recipeId}`;
 
 // Order Status of the orders sent from this device (last 12 hours). On trial (spec: ordering).
@@ -45,7 +43,7 @@ const MyOrders = ({ version }) => {
   return (
     // Same grid as the filter section below: fixed_width + padding_for_filter
     <section className="myOrders fixed_width">
-      <details className="padding_for_filter" open={!window.matchMedia(PHONE).matches}>
+      <details className="padding_for_filter" open>
         <summary>
           <h2>{text.myOrdersTitle} ({orders.length})</h2>
           {ready > 0 && <span className="myOrdersReady">{text.myOrdersReady(ready)}</span>}
