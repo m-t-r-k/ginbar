@@ -21,6 +21,8 @@ export const UI_TEXT = {
     orderSent: 'Order sent. Cheers!',
     orderBarClosed: 'The bar is closed.',
     orderFailed: 'Could not send the order. Please try again.',
+    myOrdersTitle: 'Your orders',
+    orderStatus: { pending: 'Received', wip: 'Being mixed', done: 'Ready' },
     groups: { 'Spirits': 'Spirits', 'Liqueurs & Wine': 'Liqueurs & Wine', 'Syrups & Juices': 'Syrups & Juices', 'Other': 'Other' },
   },
   de: {
@@ -44,6 +46,8 @@ export const UI_TEXT = {
     orderSent: 'Bestellung ist raus. Cheers!',
     orderBarClosed: 'Die Bar ist geschlossen.',
     orderFailed: 'Bestellung konnte nicht gesendet werden. Bitte nochmal versuchen.',
+    myOrdersTitle: 'Deine Bestellungen',
+    orderStatus: { pending: 'Eingegangen', wip: 'Wird gemixt', done: 'Fertig' },
     groups: { 'Spirits': 'Spirituosen', 'Liqueurs & Wine': 'Liköre & Wein', 'Syrups & Juices': 'Sirupe & Säfte', 'Other': 'Sonstiges' },
   },
 };

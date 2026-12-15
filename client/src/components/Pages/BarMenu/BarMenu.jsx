@@ -6,12 +6,15 @@ import WebsiteData from '../../../data/website-data.json';
 import BarMenuList from "../../BarMenuList/BarMenuList";
 import { fetchBarState } from "../../../ordering/client";
 import OrderCart from "../../OrderCart/OrderCart";
+import MyOrders from "../../MyOrders/MyOrders";
+import { rememberOrder } from "../../../ordering/myOrders";
 
 const BarMenu = () => {
 	
 	// Ordering is only offered while the operator has the bar open (ADR 0002)
 	const [barOpen, setBarOpen] = useState(false);
 	const [cart, setCart] = useState([]);
+	const [placedCount, setPlacedCount] = useState(0);
 
 	const addToCart = (recipeId) => setCart(current =>
 		current.some(item => item.recipeId === recipeId)
@@ -36,8 +39,10 @@ const BarMenu = () => {
 				<h1>{barMenu.headline}</h1>
 			</BgImgTextBannerAltStyle>
 
+			<MyOrders version={placedCount} />
 			<BarMenuList onAddToOrder={barOpen ? addToCart : undefined} />
-			{barOpen && <OrderCart cart={cart} setCart={setCart} onBarClosed={() => setBarOpen(false)} />}
+			{barOpen && <OrderCart cart={cart} setCart={setCart} onBarClosed={() => setBarOpen(false)}
+				onPlaced={(order) => { rememberOrder(order); setPlacedCount(n => n + 1); }} />}
 		</section>
 	</MotionWrapper>
   )

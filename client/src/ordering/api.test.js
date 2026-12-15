@@ -263,3 +263,23 @@ describe('deleting orders', () => {
     expect(await remaining()).toHaveLength(4);
   });
 });
+
+describe('reading orders by id (ordering device)', () => {
+  it('returns only the asked-for orders that still exist, without a PIN', async () => {
+    const { call, openBar, order } = setup();
+    await openBar();
+    const place = async () => (await (await order({ items: [{ recipeId: ACTIVE_ID, quantity: 1 }] })).json()).id;
+    const [mine, other] = [await place(), await place()];
+    await call('PATCH', `/api/orders/${mine}`, { body: { from: 'pending', to: 'wip' }, pin: PIN });
+    const res = await call('GET', `/api/order-status?ids=${mine},gone-id`);
+    expect(res.status).toBe(200);
+    const found = await res.json();
+    expect(found.map(o => [o.id, o.status])).toEqual([[mine, 'wip']]);
+    expect(found.some(o => o.id === other)).toBe(false);
+  });
+
+  it('returns nothing for no ids', async () => {
+    const { call } = setup();
+    expect(await (await call('GET', '/api/order-status')).json()).toEqual([]);
+  });
+});

@@ -70,3 +70,11 @@ export const deleteOrders = async ({ id, status } = {}, pin) => {
   if (res.status === 401) throw new Error('unauthorized');
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 };
+
+// Public: current state of the given orders; deleted ones are simply missing
+export const fetchOrderStatus = async (ids) => {
+  if (ids.length === 0) return [];
+  const res = await request('GET', `/api/order-status?ids=${ids.map(encodeURIComponent).join(',')}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};

@@ -129,6 +129,13 @@ export const handleRequest = async (request, { store, pin }) => {
       if (!barkeeper) return empty(401);
       return deleteOrders(store, searchParams.get('status'));
 
+    // Public: the ordering device asks for its own orders by their unguessable ids
+    case 'GET /api/order-status': {
+      const ids = (searchParams.get('ids') || '').split(',').filter(Boolean).slice(0, 50);
+      const found = await Promise.all(ids.map(id => store.get(ORDER_PREFIX + id)));
+      return json(found.filter(Boolean));
+    }
+
     case 'GET /api/barkeeper':
       return empty(barkeeper ? 204 : 401);
 

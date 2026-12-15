@@ -8,7 +8,7 @@ import { placeOrder } from '../../ordering/client';
 const titleOf = (recipeId) => RecipesData.find(recipe => recipe.id === recipeId)?.title ?? `#${recipeId}`;
 
 // The cart (list of { recipeId, quantity }) lives in the Bar Menu page; this is its bar and form.
-const OrderCart = ({ cart, setCart, onBarClosed }) => {
+const OrderCart = ({ cart, setCart, onBarClosed, onPlaced }) => {
   const { menuLanguage } = useMenuLanguage();
   const text = uiText(menuLanguage);
   const [formOpen, setFormOpen] = useState(false);
@@ -47,6 +47,7 @@ const OrderCart = ({ cart, setCart, onBarClosed }) => {
         setTag('');
         setNote('');
         setMessage(text.orderSent);
+        onPlaced(result.order);
       }
     } catch {
       setMessage(text.orderFailed);

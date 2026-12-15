@@ -6,13 +6,19 @@ Spec: `../spec.md`
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Orders module: read orders by a list of ids, returning only those that still exist (public, no PIN)
-- [ ] Ordering device stores id + createdAt after a successful order; entries older than 12 h are dropped on read
-- [ ] "Your orders" list on the Bar Menu, newest first, with status in the Menu Language
-- [ ] Polls only while at least one listed order is not Done
-- [ ] Deleted orders disappear from the list and from local storage
-- [ ] The list stays visible when the bar is closed, as long as there are recent orders
-- [ ] Tests: read by ids drops missing ones; 12-hour pruning (pure logic); status texts in both languages
-- [ ] Verified by hand on a phone-sized screen
+- [x] Orders module: read orders by a list of ids, returning only those that still exist (public, no PIN)
+- [x] Ordering device stores id + createdAt after a successful order; entries older than 12 h are dropped on read
+- [x] "Your orders" list on the Bar Menu, newest first, with status in the Menu Language
+- [x] Polls only while at least one listed order is not Done
+- [x] Deleted orders disappear from the list and from local storage
+- [x] The list stays visible when the bar is closed, as long as there are recent orders
+- [x] Tests: read by ids drops missing ones; 12-hour pruning (pure logic); status texts in both languages
+- [x] Verified in headless Chrome at 390×844 (order placed, list shows "Eingegangen")
+- [ ] Operator: watch the status change on a phone while moving the order on the board
+
+## Comments
+
+- Public endpoint `GET /api/order-status?ids=…` (max 50 ids); ids are random UUIDs.
+- Guest-facing status words: Received / Being mixed / Ready (Eingegangen / Wird gemixt / Fertig), plus a three-step bar.
