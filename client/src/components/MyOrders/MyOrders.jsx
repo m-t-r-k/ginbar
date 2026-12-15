@@ -8,6 +8,8 @@ import { clockTime } from '../../ordering/board';
 import { recipeById } from '../../ordering/rules';
 
 const POLL_MS = 5000;
+// Up to this width (phones) the list starts folded to save space
+const PHONE = '(max-width: 680px)';
 const titleOf = (recipeId) => recipeById(recipeId)?.title ?? `#${recipeId}`;
 
 // Order Status of the orders sent from this device (last 12 hours). On trial (spec: ordering).
@@ -38,25 +40,31 @@ const MyOrders = ({ version }) => {
   }, [version]);
 
   if (orders.length === 0) return null;
+  const ready = orders.filter(order => order.status === 'done').length;
 
   return (
     // Same grid as the filter section below: fixed_width + padding_for_filter
     <section className="myOrders fixed_width">
-      <div className="padding_for_filter">
-        <h2>{text.myOrdersTitle}</h2>
+      <details className="padding_for_filter" open={!window.matchMedia(PHONE).matches}>
+        <summary>
+          <h2>{text.myOrdersTitle} ({orders.length})</h2>
+          {ready > 0 && <span className="myOrdersReady">{text.myOrdersReady(ready)}</span>}
+        </summary>
         <ul>
           {orders.map(order => (
             <li key={order.id} className={`myOrder ${order.status}`}>
               <span className="myOrderTime">{clockTime(order.createdAt)}</span>
               <span className="myOrderDrinks">
                 {order.tag && <span className="myOrderTag">{order.tag}</span>}
-                {order.items.map(item => `${item.quantity}× ${titleOf(item.recipeId)}`).join(', ')}
+                <span className="myOrderItems">
+                  {order.items.map(item => <span key={item.recipeId}>{item.quantity}× {titleOf(item.recipeId)}</span>)}
+                </span>
               </span>
               <span className="myOrderStatus">{text.orderStatus[order.status]}</span>
             </li>
           ))}
         </ul>
-      </div>
+      </details>
     </section>
   );
 };
