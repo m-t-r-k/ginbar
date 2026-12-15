@@ -1512,9 +1512,9 @@
   },
   {
     "title": "7 Wonders",
-    "glassware": "Vine glass",
-    "instructions": "STIR and STRAIN into a chilled vine glass. Add the garnish.",
-    "instructionsDe": "RÜHREN und in ein vorgekühltes Weinglas ABSEIHEN. Garnitur hinzufügen.",
+    "glassware": "Wine glass",
+    "instructions": "STIR and STRAIN everything except the Sanbitter and soda into a chilled wine glass. TOP with the Sanbitter and soda. Add the garnish.",
+    "instructionsDe": "Alles außer Sanbitter und Soda RÜHREN und in ein vorgekühltes Weinglas ABSEIHEN. Mit Sanbitter und Soda AUFFÜLLEN. Garnitur hinzufügen.",
     "ingredients": [
       {
         "amount": 1,
@@ -1542,7 +1542,7 @@
         "ingredient": "peach bitters"
       },
       {
-        "amount": 3.33333,
+        "amount": 3.3,
         "unit": "oz",
         "ingredient": "Sanbitter"
       },

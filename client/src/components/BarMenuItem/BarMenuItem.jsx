@@ -18,6 +18,14 @@ const BarMenuItem = (props) => {
           <span key={i} class="simple_text">{line.name}</span>
         )}
       </div>
+      {props.onAddToOrder && (
+        <button
+          type="button"
+          className="add-to-order"
+          aria-label={uiText(menuLanguage).addToOrder(props.title)}
+          onClick={event => { event.stopPropagation(); props.onAddToOrder(); }}
+        >{uiText(menuLanguage).orderButton}</button>
+      )}
     </section>
   );
 };

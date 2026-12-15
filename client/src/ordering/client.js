@@ -1,0 +1,74 @@
+// Browser side of the ordering API (ADR 0002).
+
+const PIN_KEY = 'barkeeperPin';
+
+export const storedPin = () => {
+  try { return window.localStorage.getItem(PIN_KEY) || ''; } catch { return ''; }
+};
+export const storePin = (pin) => {
+  try {
+    if (pin) window.localStorage.setItem(PIN_KEY, pin);
+    else window.localStorage.removeItem(PIN_KEY);
+  } catch { /* private mode: PIN only for this session */ }
+};
+
+const request = (method, path, { body, pin } = {}) =>
+  fetch(path, {
+    method,
+    headers: { 'content-type': 'application/json', ...(pin ? { 'x-barkeeper-pin': pin } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+// 401 means the stored PIN is no longer valid; callers lock the Service Station on it
+const ensureOk = (res) => {
+  if (res.status === 401) throw new Error('unauthorized');
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res;
+};
+
+// Without a reachable API (e.g. plain `vite` without Netlify) the bar counts as closed
+export const fetchBarState = async () => {
+  try {
+    const res = await request('GET', '/api/bar');
+    return res.ok ? await res.json() : { open: false };
+  } catch {
+    return { open: false };
+  }
+};
+
+export const checkPin = async (pin) => (await request('GET', '/api/barkeeper', { pin })).status === 204;
+
+export const setBarOpen = async (open, pin) => {
+  return ensureOk(await request('PUT', '/api/bar', { body: { open }, pin })).json();
+};
+
+// Resolves to { order } on success, { closed: true } when the bar closed in the meantime
+export const placeOrder = async ({ items, tag }) => {
+  const res = await request('POST', '/api/orders', { body: { items, tag } });
+  if (res.status === 409) return { closed: true };
+  return { order: await ensureOk(res).json() };
+};
+
+export const fetchOrders = async (pin) => {
+  return ensureOk(await request('GET', '/api/orders', { pin })).json();
+};
+
+// Resolves to the moved order, or { error } ('stale' | 'wip_taken' | 'invalid_move' | 'gone')
+export const moveOrder = async (id, from, to, pin) => {
+  const res = await request('PATCH', `/api/orders/${encodeURIComponent(id)}`, { body: { from, to }, pin });
+  if (res.status === 404) return { error: 'gone' };
+  if (res.status === 409) return res.json();
+  return ensureOk(res).json();
+};
+
+// Deletes one order (id), all orders of a status ({ status }), or all orders ({})
+export const deleteOrders = async ({ id, status } = {}, pin) => {
+  const path = id ? `/api/orders/${encodeURIComponent(id)}` : status ? `/api/orders?status=${status}` : '/api/orders';
+  ensureOk(await request('DELETE', path, { pin }));
+};
+
+// Public: current state of the given orders; deleted ones are simply missing
+export const fetchOrderStatus = async (ids) => {
+  if (ids.length === 0) return [];
+  return ensureOk(await request('GET', `/api/order-status?ids=${ids.map(encodeURIComponent).join(',')}`)).json();
+};

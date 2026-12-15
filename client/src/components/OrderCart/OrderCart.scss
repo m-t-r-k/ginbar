@@ -1,0 +1,97 @@
+@import "../scss/variables";
+
+// Mobile first. Sticky (not fixed): docks at the bottom of the screen while scrolling the Bar Menu,
+// but stays inside the page, so it ends above the footer instead of covering it.
+.orderPanel {
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
+  margin-top: 20px;
+  background: white;
+  @include drop-shadow-dark;
+}
+
+.orderMessage {
+  padding: 12px 20px;
+  background: $dark-grey;
+  @include simple_text($light-grey);
+  text-align: center;
+}
+
+.orderForm {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 14px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  h2 { @include label_text; }
+}
+
+.orderItems {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 30vh; // many drinks scroll here instead of covering the menu
+  overflow: auto;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid $light-grey;
+  }
+}
+
+.orderItemTitle { @include larg_ul_text; }
+
+.orderQuantity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  @include larg_ul_text;
+
+  button {
+    @extend .button;
+    width: 36px;
+    padding: 0;
+    border: none;
+    font-size: 20px;
+    line-height: 36px;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.4; cursor: default; }
+}
+
+.orderSendRow {
+  display: flex;
+  gap: 10px;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px; // avoids zoom on iOS
+    padding: 0 10px;
+    border: 1px solid $medium-grey;
+  }
+}
+
+.orderSend {
+  @extend .button;
+  width: auto;
+  height: 44px;
+  padding: 0 20px;
+  border: none;
+  background: $dark-grey;
+  color: $light-grey;
+  line-height: 44px;
+  white-space: nowrap;
+  cursor: pointer;
+  @include standard-transition(opacity, 0.15s);
+
+  &:hover { opacity: 1; }
+  &:disabled { opacity: 0.5; cursor: default; }
+}

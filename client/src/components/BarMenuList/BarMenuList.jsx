@@ -6,10 +6,13 @@ import BarMenuListItemDetail from '../BarMenuListItemDetail/BarMenuListItemDetai
 import '../GinList/GinList.scss';
 import Switch from 'react-switch';
 import CocktailGuide from '../CocktailGuide/CocktailGuide';
-import { OTHER_GROUP, getIngredientGroup, getFilterLabel, getActiveRecipes, isFiller, isNonAlcoholic, isTextureAgent } from './cocktailLogic';
+import { OTHER_GROUP, getIngredientGroup, getFilterLabel, getActiveRecipes, isFiller, isNonAlcoholic, isTextureAgent, splitIntoColumns } from './cocktailLogic';
 import { MenuLanguageContext } from '../../menuLanguage/MenuLanguageContext';
 import { uiText } from '../../menuLanguage/uiText';
 import { displayTerm, sortByDisplayName } from '../../menuLanguage/displayRecipe';
+
+// Ab dieser Breite zwei Spalten, darunter eine (wie bisher im Grid)
+const TWO_COLUMNS = window.matchMedia('(min-width: 1001px)');
 
 class BarMenuList extends React.Component {
   static contextType = MenuLanguageContext;
@@ -19,8 +22,11 @@ class BarMenuList extends React.Component {
     selectedIngredients: new Set(),
     nonAlcoholicOnly: false,
     guideOpen: false,
-    activeFilter: window.innerWidth > 1260
+    activeFilter: window.innerWidth > 1260,
+    twoColumns: TWO_COLUMNS.matches
   };
+
+  updateColumns = () => this.setState({ twoColumns: TWO_COLUMNS.matches });
 
   groupIngredients = (ingredients) => {
     // Anzeigereihenfolge weicht von der Match-Reihenfolge ab (dort Liqueurs vor Spirits wegen "sloe gin")
@@ -46,10 +52,12 @@ class BarMenuList extends React.Component {
 
   componentDidMount() {
     window.addEventListener('resize', this.updateFilterVisibility);
+    TWO_COLUMNS.addEventListener('change', this.updateColumns);
   }
 
   componentWillUnmount() {
     window.removeEventListener('resize', this.updateFilterVisibility);
+    TWO_COLUMNS.removeEventListener('change', this.updateColumns);
   }
 
   extractUniqueIngredients = (recipes) => {
@@ -129,7 +137,7 @@ class BarMenuList extends React.Component {
       if (a.title > b.title) return 1;
       return 0;
     });
-    const { selectedRecipe, overlayVisible, selectedIngredients, activeFilter, guideOpen, nonAlcoholicOnly } = this.state;
+    const { selectedRecipe, overlayVisible, selectedIngredients, activeFilter, guideOpen, nonAlcoholicOnly, twoColumns } = this.state;
     const ingredientGroups = this.groupIngredients(this.extractUniqueIngredients(data));
     const filteredData = this.filterRecipesByIngredients(data, selectedIngredients)
       .filter(recipe => !nonAlcoholicOnly || isNonAlcoholic(recipe));
@@ -186,15 +194,20 @@ class BarMenuList extends React.Component {
           </div>
         </div>
         <div className="bar-menu-list">
-          {filteredData.map((recipe, index) =>
-            <BarMenuItem 
-              key={index}
-              id={recipe.id}
-              title={recipe.title}
-              isNew={recipe.new && !isNonAlcoholic(recipe)}
-              ingredients={recipe.ingredients} 
-              onClick={() => this.handleItemClick(recipe)}
-            />
+          {splitIntoColumns(filteredData, twoColumns ? 2 : 1).map((column, columnIndex) =>
+            <div className="bar-menu-column" key={columnIndex}>
+              {column.map(recipe =>
+                <BarMenuItem
+                  key={recipe.id}
+                  id={recipe.id}
+                  title={recipe.title}
+                  isNew={recipe.new && !isNonAlcoholic(recipe)}
+                  ingredients={recipe.ingredients}
+                  onClick={() => this.handleItemClick(recipe)}
+                  onAddToOrder={this.props.onAddToOrder && (() => this.props.onAddToOrder(recipe.id))}
+                />
+              )}
+            </div>
           )}
         </div>
 

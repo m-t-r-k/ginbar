@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@netlify/blobs": "^11.1.13",
     "framer-motion": "^7.2.1",
     "html-react-parser": "^3.0.4",
     "react": "^18.2.0",
@@ -14,6 +15,7 @@
   },
   "scripts": {
     "start": "vite",
+    "dev:netlify": "npx netlify-cli dev --offline",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run"

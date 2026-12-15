@@ -7,6 +7,8 @@ function Footer() {
 
     const location = useLocation();
 
+    if (location.pathname.startsWith('/service-station')) return null;
+
     return (
         <footer className="full-width">
             <section className={location.pathname === '/' ? "footer-home" : ""}>

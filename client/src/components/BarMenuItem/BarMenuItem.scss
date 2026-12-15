@@ -59,3 +59,29 @@
 }
 
 
+
+// Shown only while the bar is open (ordering, ADR 0002): centred below the ingredients,
+// same look as the homepage buttons
+.add-to-order {
+    @extend .button;
+    width: auto;
+    min-width: 140px;
+    margin-top: 16px;
+    padding: 0 24px;
+    border: none;
+    line-height: 40px;
+    cursor: pointer;
+    @include standard-transition(all, 0.15s);
+
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+
+    // Three steps with a mouse (on phones a hover would stick after a tap):
+    // normal = light fill; card hovered = outline in the hover colour, since the card turns the same grey;
+    // button hovered = dark fill
+    @media (hover: hover) {
+        .recipe-item:hover & { outline-color: #DBDBDB; opacity: 1; }
+        &:hover { background: $dark-grey; color: $light-grey; opacity: 1; }
+    }
+    &:active { background: $dark-grey; color: $light-grey; opacity: 1; }
+}

@@ -1,0 +1,92 @@
+@import "../scss/variables";
+
+// Status colours: received = blue, being mixed = green, done = grey
+$status-pending: #1E6FB8;
+$status-wip: #2E7D32;
+$status-done: $medium-grey;
+
+.myOrders {
+  margin-top: 24px;
+  margin-bottom: 0; // the filter section below brings its own spacing
+
+  // The whole block folds (native <details>); open by default. Kept quiet: label and chevron only, no line.
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker { display: none; }
+
+    // Chevron, turns when open
+    &::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      margin: 0 4px 4px auto;
+      border-right: 2px solid $dark-grey;
+      border-bottom: 2px solid $dark-grey;
+      transform: rotate(45deg);
+      transition: transform 0.2s ease;
+    }
+  }
+  details[open] > summary { margin-bottom: 8px; }
+  details[open] > summary::after { transform: rotate(-135deg); margin-bottom: -4px; }
+
+  h2 { @include label_text; }
+  .myOrdersReady { @include label_text($status-done); text-transform: none; }
+
+  ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+}
+
+.myOrder {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 12px;
+  background: $light-grey;
+  border-left: 4px solid $status-pending;
+
+  &.wip { border-left-color: $status-wip; }
+  &.done { border-left-color: $status-done; opacity: 0.7; }
+}
+
+.myOrderTime {
+  flex: none;
+  padding-right: 12px;
+  border-right: 1px solid $medium-grey;
+  @include label_text($medium-grey);
+}
+
+.myOrderDrinks {
+  flex: 1;
+  min-width: 0;
+  @include simple_text;
+}
+
+.myOrderTag {
+  @include label_text;
+  margin-right: 8px;
+}
+
+.myOrderStatus {
+  flex: none;
+  @include label_text($status-pending);
+
+  .wip & { color: $status-wip; }
+  .done & { color: $status-done; }
+}
+
+// Drinks of an order: in one line with commas; on phones one under the other
+.myOrderItems > span + span::before { content: ', '; }
+
+@media screen and (max-width: 680px) {
+  .myOrder { flex-wrap: wrap; }
+  .myOrderItems > span { display: block; }
+  .myOrderItems > span + span::before { content: none; }
+}
+
+// Less space between this block and the guide/filter section right below it
+.myOrders + .bar_menu_filter { margin-top: 20px; }

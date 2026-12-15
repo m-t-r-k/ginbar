@@ -313,6 +313,7 @@ header {
 			.languageSwitch {
 				display: block;
 				float: none;
+				clear: both; // the links above float: start below them, or the padding hides behind them
 				width: 100%;
 				text-align: center;
 				padding: 40px 0;

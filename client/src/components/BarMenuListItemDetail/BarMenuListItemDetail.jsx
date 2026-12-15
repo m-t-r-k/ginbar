@@ -2,16 +2,7 @@ import React from 'react';
 import './BarMenuListItemDetail.scss';
 import { useMenuLanguage } from '../../menuLanguage/MenuLanguageContext';
 import { displayRecipe } from '../../menuLanguage/displayRecipe';
-
-// Schlüsselwörter in GROSSBUCHSTABEN hervorheben (auch deutsche wie RÜHREN)
-const highlightKeyWord = (string = '') => {
-  return string.split(' ').map((word, i) => {
-    if (word === word.toUpperCase() && word.match(/[A-ZÄÖÜ]/)) {
-      return <span>{word} </span>;
-    }
-    return word + ' ';
-  });
-};
+import { highlightKeyWord } from '../../menuLanguage/highlightKeyWord';
 
 const BarMenuListItemDetail = (props) => {
   const { menuLanguage } = useMenuLanguage();
